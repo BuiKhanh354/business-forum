@@ -19,5 +19,9 @@ yarn-error.log
 *.log
 /tests
 *.webm
+*.mp4
+*.wav
 record_demo.cjs
+inspect_video.cjs
+generate_and_mux_voiceover.py
 /public/demo-video/
