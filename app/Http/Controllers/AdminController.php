@@ -24,7 +24,7 @@ class AdminController extends Controller
         $status = $request->input('status'); // 'published', 'draft'
         $categoryId = $request->input('category_id');
 
-        $query = Post::with(['categoryItem'])->withCount('comments')->orderBy('id', 'desc');
+        $query = Post::with(['categoryItem', 'author'])->withCount('comments')->orderBy('id', 'desc');
 
         if (!empty($search)) {
             $query->where(function ($q) use ($search) {
@@ -44,7 +44,7 @@ class AdminController extends Controller
             $query->where('category_id', $categoryId);
         }
 
-        $posts = $query->paginate(10)->withQueryString();
+        $posts = $query->paginate(30)->withQueryString();
 
         $totalPosts = Post::count();
         $totalComments = Comment::count();
@@ -66,14 +66,59 @@ class AdminController extends Controller
     }
 
     /**
+     * Trang tạo bài viết mới (dùng CKEditor)
+     */
+    public function createPost()
+    {
+        $categories = Category::orderBy('id', 'asc')->get();
+        $post = null;
+        return view('pages.post-editor', compact('categories', 'post'));
+    }
+
+    /**
+     * Trang chỉnh sửa bài viết (dùng CKEditor)
+     */
+    public function editPost($id)
+    {
+        $post = Post::findOrFail($id);
+        $categories = Category::orderBy('id', 'asc')->get();
+        return view('pages.post-editor', compact('categories', 'post'));
+    }
+
+    /**
+     * Upload ảnh trực tiếp từ trình soạn thảo CKEditor 5
+     */
+    public function uploadEditorImage(Request $request)
+    {
+        $request->validate([
+            'upload' => 'required|file|image|mimes:jpeg,png,jpg,webp,gif|max:10240',
+        ]);
+
+        $file = $request->file('upload');
+        $destinationPath = public_path('uploads/editor');
+        if (!file_exists($destinationPath)) {
+            mkdir($destinationPath, 0755, true);
+        }
+
+        $fileName = time() . '_' . Str::random(10) . '.' . $file->getClientOriginalExtension();
+        $file->move($destinationPath, $fileName);
+
+        return response()->json([
+            'url' => asset('uploads/editor/' . $fileName),
+        ]);
+    }
+
+    /**
      * Tạo bài viết mới
      */
     public function storePost(Request $request)
     {
         $request->validate([
-            'title' => 'required|string|max:255',
+            'title' => 'required|string|max:5000',
+            'title_font' => 'nullable|string|max:120',
             'category_id' => 'nullable|exists:categories,id',
             'excerpt' => 'nullable|string',
+            'excerpt_font' => 'nullable|string|max:120',
             'content' => 'nullable|string',
             'images' => 'nullable|array|max:5',
             'images.*' => 'nullable|file|image|mimes:jpeg,png,jpg,webp,gif,svg|max:10240',
@@ -85,8 +130,12 @@ class AdminController extends Controller
             'is_featured' => 'nullable|boolean',
         ]);
 
-        $title = trim($request->input('title'));
-        $slug = Str::slug($title);
+        $title = Post::sanitizeInlineHtml($request->input('title'));
+        $plainTitle = Post::plainText($title);
+        if ($plainTitle === '') {
+            return back()->withInput()->withErrors(['title' => 'Tiêu đề bài viết không được để trống.']);
+        }
+        $slug = Str::slug($plainTitle);
         $count = Post::where('slug', 'LIKE', "{$slug}%")->count();
         if ($count > 0) {
             $slug .= '-' . ($count + 1);
@@ -125,11 +174,14 @@ class AdminController extends Controller
         $galleryImages = count($uploadedImages) > 0 ? $uploadedImages : [$coverImagePath];
 
         Post::create([
+            'user_id' => Auth::id(),
             'title' => $title,
+            'title_font' => $request->input('title_font') ?: null,
             'slug' => $slug,
             'category_id' => $request->input('category_id'),
             'category' => $categoryName ?? 'Chiến lược kinh doanh',
             'excerpt' => $request->input('excerpt'),
+            'excerpt_font' => $request->input('excerpt_font') ?: null,
             'content' => $request->input('content'),
             'cover_image' => $coverImagePath,
             'gallery_images' => $galleryImages,
@@ -141,9 +193,10 @@ class AdminController extends Controller
             'likes_count' => 0,
             'is_published' => $request->has('is_published') ? (bool)$request->input('is_published') : true,
             'is_featured' => $request->has('is_featured') ? (bool)$request->input('is_featured') : false,
+            'is_pinned' => $request->has('is_pinned') ? (bool)$request->input('is_pinned') : false,
         ]);
 
-        return redirect()->route('admin.posts')->with('success', 'Đã tạo bài viết "' . $title . '" thành công với ' . count($galleryImages) . ' ảnh!');
+        return redirect()->route('admin.posts')->with('success', 'Đã tạo bài viết "' . $plainTitle . '" thành công với ' . count($galleryImages) . ' ảnh!');
     }
 
     /**
@@ -154,9 +207,11 @@ class AdminController extends Controller
         $post = Post::findOrFail($id);
 
         $request->validate([
-            'title' => 'required|string|max:255',
+            'title' => 'required|string|max:5000',
+            'title_font' => 'nullable|string|max:120',
             'category_id' => 'nullable|exists:categories,id',
             'excerpt' => 'nullable|string',
+            'excerpt_font' => 'nullable|string|max:120',
             'content' => 'nullable|string',
             'images' => 'nullable|array|max:5',
             'images.*' => 'nullable|file|image|mimes:jpeg,png,jpg,webp,gif,svg|max:10240',
@@ -168,9 +223,13 @@ class AdminController extends Controller
             'is_featured' => 'nullable|boolean',
         ]);
 
-        $title = trim($request->input('title'));
-        if ($title !== $post->title) {
-            $slug = Str::slug($title);
+        $title = Post::sanitizeInlineHtml($request->input('title'));
+        $plainTitle = Post::plainText($title);
+        if ($plainTitle === '') {
+            return back()->withInput()->withErrors(['title' => 'Tiêu đề bài viết không được để trống.']);
+        }
+        if ($plainTitle !== Post::plainText($post->title)) {
+            $slug = Str::slug($plainTitle);
             $count = Post::where('slug', 'LIKE', "{$slug}%")->where('id', '!=', $id)->count();
             if ($count > 0) {
                 $slug .= '-' . ($count + 1);
@@ -217,9 +276,11 @@ class AdminController extends Controller
 
         $post->update([
             'title' => $title,
+            'title_font' => $request->input('title_font') ?: null,
             'category_id' => $request->input('category_id'),
             'category' => $categoryName,
             'excerpt' => $request->input('excerpt'),
+            'excerpt_font' => $request->input('excerpt_font') ?: null,
             'content' => $request->input('content'),
             'cover_image' => $coverImagePath,
             'gallery_images' => $galleryImages,
@@ -229,9 +290,10 @@ class AdminController extends Controller
             'reading_time' => $request->input('reading_time', $post->reading_time) ?: 5,
             'is_published' => $request->has('is_published') ? (bool)$request->input('is_published') : false,
             'is_featured' => $request->has('is_featured') ? (bool)$request->input('is_featured') : false,
+            'is_pinned' => $request->has('is_pinned') ? (bool)$request->input('is_pinned') : false,
         ]);
 
-        return redirect()->route('admin.posts')->with('success', 'Đã cập nhật bài viết "' . $title . '" thành công!');
+        return redirect()->route('admin.posts')->with('success', 'Đã cập nhật bài viết "' . $plainTitle . '" thành công!');
     }
 
     /**
@@ -245,6 +307,19 @@ class AdminController extends Controller
 
         $statusText = $post->is_published ? 'Đã xuất bản' : 'Đã chuyển thành bản nháp';
         return redirect()->route('admin.posts')->with('success', 'Bài viết "' . $post->title . '" ' . $statusText . '!');
+    }
+
+    /**
+     * Ghim hoặc bỏ ghim bài viết lên đầu Trang chủ
+     */
+    public function togglePostPin($id)
+    {
+        $post = Post::findOrFail($id);
+        $post->is_pinned = !$post->is_pinned;
+        $post->save();
+
+        $pinText = $post->is_pinned ? 'đã được ghim lên đầu Trang chủ' : 'đã bỏ ghim';
+        return redirect()->route('admin.posts')->with('success', 'Bài viết "' . $post->title . '" ' . $pinText . '!');
     }
 
     /**
@@ -271,11 +346,14 @@ class AdminController extends Controller
 
         if ($request->input('filter') === 'liked') {
             $query->where('likes_count', '>', 0);
+        } elseif ($request->input('filter') === 'reported') {
+            $query->where('is_reported', true);
         }
 
         $comments = $query->paginate(15)->withQueryString();
         $totalComments = Comment::count();
         $likedComments = Comment::where('likes_count', '>', 0)->count();
+        $reportedComments = Comment::where('is_reported', true)->count();
         $todayComments = Comment::whereDate('created_at', today())->count();
 
         // Chuyên mục có nhiều bình luận nhất
@@ -300,6 +378,7 @@ class AdminController extends Controller
             'comments',
             'totalComments',
             'likedComments',
+            'reportedComments',
             'todayComments',
             'topCategoryName',
             'topCategoryComments',
@@ -310,25 +389,103 @@ class AdminController extends Controller
     /**
      * Thích / Bỏ thích bình luận (Admin toggle like)
      */
+    /**
+     * Admin / Subadmin trả lời trực tiếp một bình luận từ trang Quản lý bình luận
+     */
+    public function replyComment(Request $request, $id)
+    {
+        $request->validate([
+            'content' => 'required|string|max:1000',
+        ], [
+            'content.required' => 'Vui lòng nhập nội dung trả lời.',
+        ]);
+
+        $parent = Comment::findOrFail($id);
+        $targetParentId = $parent->parent_id ?: $parent->id;
+        $user = Auth::user();
+
+        $reply = Comment::create([
+            'post_id'      => $parent->post_id,
+            'parent_id'    => $targetParentId,
+            'user_id'      => $user?->id,
+            'author_name'  => $user ? $user->name : 'Ban Quản trị',
+            'author_email' => $user?->email,
+            'content'      => trim($request->input('content')),
+            'status'       => 'approved',
+            'is_read'      => true,
+            'likes_count'  => 0,
+        ]);
+
+        if ($parent->user_id && $parent->user_id !== $user?->id) {
+            \App\Models\UserNotification::create([
+                'user_id' => $parent->user_id,
+                'actor_name' => $user ? $user->name : 'Ban Quản trị',
+                'type' => 'comment_reply',
+                'post_id' => $parent->post_id,
+                'comment_id' => $reply->id,
+                'message' => 'đã trả lời bình luận của bạn: "' . Str::limit($reply->content, 70) . '"',
+            ]);
+        }
+
+        return redirect()->back()->with('success', 'Đã gửi câu trả lời cho "' . $parent->author_name . '" thành công!');
+    }
+
     public function toggleCommentLike($id)
     {
         $comment = Comment::findOrFail($id);
-        $isLiked = $comment->likes_count > 0;
-        $comment->likes_count = $isLiked ? 0 : 1;
+        $isAdmin = Auth::user()?->isAdmin() ?? false;
+
+        if ($isAdmin) {
+            if ($comment->is_author_liked) {
+                $comment->is_author_liked = false;
+                $comment->likes_count = max(0, (int) $comment->likes_count - 1);
+                $isLikedNow = false;
+            } else {
+                $comment->is_author_liked = true;
+                $comment->likes_count = (int) $comment->likes_count + 1;
+                $isLikedNow = true;
+            }
+        } else {
+            $likedComments = session()->get('liked_comments', []);
+            if (in_array($comment->id, $likedComments)) {
+                $comment->likes_count = max(0, (int) $comment->likes_count - 1);
+                $likedComments = array_values(array_diff($likedComments, [$comment->id]));
+                $isLikedNow = false;
+            } else {
+                $comment->likes_count = (int) $comment->likes_count + 1;
+                $likedComments[] = $comment->id;
+                $isLikedNow = true;
+            }
+            session()->put('liked_comments', $likedComments);
+        }
         $comment->save();
+
+        if ($isLikedNow && $comment->user_id && $comment->user_id !== Auth::id()) {
+            $actorName = Auth::check()
+                ? (Auth::user()->name . ($isAdmin ? ' (Tác giả)' : ''))
+                : 'Ban Quản trị';
+            \App\Models\UserNotification::create([
+                'user_id' => $comment->user_id,
+                'actor_name' => $actorName,
+                'type' => 'comment_like',
+                'post_id' => $comment->post_id,
+                'comment_id' => $comment->id,
+                'message' => 'đã thả tim bình luận của bạn: "' . Str::limit($comment->content, 60) . '"',
+            ]);
+        }
 
         $totalLiked = Comment::where('likes_count', '>', 0)->count();
 
         if (request()->wantsJson() || request()->ajax()) {
             return response()->json([
                 'success' => true,
-                'is_liked' => $comment->likes_count > 0,
+                'is_liked' => $isLikedNow,
                 'likes_count' => $comment->likes_count,
                 'total_liked' => $totalLiked,
             ]);
         }
 
-        return redirect()->back()->with('success', $comment->likes_count > 0 ? 'Đã thích bình luận!' : 'Đã bỏ thích bình luận.');
+        return redirect()->back()->with('success', $isLikedNow ? 'Đã thích bình luận!' : 'Đã bỏ thích bình luận.');
     }
 
     /**
@@ -553,18 +710,62 @@ class AdminController extends Controller
     }
 
     /**
-     * Hồ sơ cá nhân Admin
+     * Trang cài đặt thông tin Liên hệ & Kết nối Hợp tác (Chỉ Admin)
+     */
+    public function contactSettings()
+    {
+        $settings = Setting::getAllSettings();
+        return view('pages.contact-settings', compact('settings'));
+    }
+
+    /**
+     * Lưu cài đặt thông tin Liên hệ & Kết nối Hợp tác
+     */
+    public function updateContactSettings(Request $request)
+    {
+        $request->validate([
+            'contact_subtitle'      => 'nullable|string|max:500',
+            'contact_email'         => 'nullable|string|max:255',
+            'contact_hotline'       => 'nullable|string|max:100',
+            'contact_address'       => 'nullable|string|max:500',
+            'contact_address_2'     => 'nullable|string|max:500',
+            'contact_working_hours' => 'nullable|string|max:500',
+            'contact_partners'      => 'nullable|string|max:1000',
+            'contact_map_title'     => 'nullable|string|max:255',
+            'contact_map_subtitle'  => 'nullable|string|max:500',
+            'contact_map_url'       => 'nullable|string|max:500',
+        ]);
+
+        $keys = [
+            'contact_subtitle',
+            'contact_email',
+            'contact_hotline',
+            'contact_address',
+            'contact_address_2',
+            'contact_working_hours',
+            'contact_partners',
+            'contact_map_title',
+            'contact_map_subtitle',
+            'contact_map_url',
+        ];
+
+        foreach ($keys as $key) {
+            Setting::set($key, trim((string) $request->input($key, '')), 'contact');
+        }
+        Setting::clearCache();
+
+        return redirect()->back()->with('success', 'Đã cập nhật thông tin trang Liên hệ & Kết nối Hợp tác thành công!');
+    }
+
+    /**
+     * Hồ sơ cá nhân của tài khoản đang đăng nhập
      */
     public function profile()
     {
-        $user = User::first() ?? new User([
-            'name'       => 'Admin Khánh',
-            'email'      => 'admin@gmail.com',
-            'phone'      => '0900 123 456',
-            'avatar'     => 'assets/images/admin-khanh.jpg',
-            'role_title' => 'Founder & Ban Quản trị',
-            'bio'        => 'Chia sẻ chiến lược kinh doanh, quản trị dòng tiền và đầu tư tài chính.',
-        ]);
+        $user = Auth::user();
+        if (!$user) {
+            return redirect()->route('login');
+        }
 
         $defaultHistory = [
             'assets/images/admin-khanh.jpg',
@@ -603,7 +804,8 @@ class AdminController extends Controller
             $socialLinks = array_values(array_filter($defaultLinks));
         }
 
-        return view('pages.profile', compact('user', 'postsCount', 'commentsCount', 'avatarHistory', 'settings', 'socialLinks'));
+        $viewName = request()->routeIs('user.profile') ? 'pages.member-settings' : 'pages.profile';
+        return view($viewName, compact('user', 'postsCount', 'commentsCount', 'avatarHistory', 'settings', 'socialLinks'));
     }
 
     /**
@@ -611,20 +813,19 @@ class AdminController extends Controller
      */
     public function updateProfile(Request $request)
     {
+        $user = Auth::user();
+        if (!$user) {
+            return redirect()->route('login');
+        }
+
         $request->validate([
             'name'        => 'required|string|max:255',
-            'email'       => 'required|email|max:255',
+            'email'       => 'required|email|max:255|unique:users,email,' . $user->id,
             'phone'       => 'nullable|string|max:50',
             'role_title'  => 'nullable|string|max:255',
             'bio'         => 'nullable|string|max:1000',
             'avatar_file' => 'nullable|image|max:5120',
         ]);
-
-        $user = User::first();
-        if (!$user) {
-            $user = new User();
-            $user->password = bcrypt('123456');
-        }
 
         $oldAvatar = $user->avatar ?: 'assets/images/admin-khanh.jpg';
         $newAvatar = null;
@@ -670,53 +871,57 @@ class AdminController extends Controller
         $user->name = $request->input('name');
         $user->email = $request->input('email');
         $user->phone = $request->input('phone');
-        $user->role_title = $request->input('role_title');
-        $user->bio = $request->input('bio');
+        if ($user->isAdmin()) {
+            $user->role_title = $request->input('role_title');
+            $user->bio = $request->input('bio');
+        }
         $user->save();
 
-        // Cập nhật thông tin liên hệ Hotline, Email, Địa chỉ
-        $contactSettings = [
-            'contact_hotline'       => 'contact',
-            'contact_email'         => 'contact',
-            'contact_address'       => 'contact',
-        ];
+        // Chỉ Admin gốc mới được cập nhật thông tin liên hệ & mạng xã hội toàn hệ thống
+        if ($user->isAdmin()) {
+            $contactSettings = [
+                'contact_hotline'       => 'contact',
+                'contact_email'         => 'contact',
+                'contact_address'       => 'contact',
+                'contact_address_2'     => 'contact',
+                'contact_working_hours' => 'contact',
+            ];
 
-        foreach ($contactSettings as $key => $group) {
-            if ($request->has($key)) {
-                Setting::set($key, $request->input($key), $group);
-            }
-        }
-
-        // Cập nhật danh sách liên kết mạng xã hội bất kỳ (Nhận diện tự động icon tab)
-        if ($request->has('social_links')) {
-            $rawLinks = (array) $request->input('social_links');
-            $cleanLinks = [];
-            foreach ($rawLinks as $link) {
-                $trimmed = trim($link);
-                if (!empty($trimmed)) {
-                    if (!preg_match('/^https?:\/\//i', $trimmed)) {
-                        $trimmed = 'https://' . $trimmed;
-                    }
-                    $cleanLinks[] = $trimmed;
+            foreach ($contactSettings as $key => $group) {
+                if ($request->has($key)) {
+                    Setting::set($key, $request->input($key), $group);
                 }
             }
-            $cleanLinks = array_values(array_unique($cleanLinks));
-            Setting::set('social_links', json_encode($cleanLinks), 'social');
 
-            // Đồng bộ lại 4 trường cũ nếu có để đảm bảo tương thích ngược
-            $fb = ''; $li = ''; $yt = ''; $tg = '';
-            foreach ($cleanLinks as $l) {
-                if (stripos($l, 'facebook.com') !== false && !$fb) $fb = $l;
-                elseif (stripos($l, 'linkedin.com') !== false && !$li) $li = $l;
-                elseif (stripos($l, 'youtube.com') !== false && !$yt) $yt = $l;
-                elseif ((stripos($l, 'telegram.org') !== false || stripos($l, 't.me') !== false) && !$tg) $tg = $l;
+            if ($request->has('social_links')) {
+                $rawLinks = (array) $request->input('social_links');
+                $cleanLinks = [];
+                foreach ($rawLinks as $link) {
+                    $trimmed = trim($link);
+                    if (!empty($trimmed)) {
+                        if (!preg_match('/^https?:\/\//i', $trimmed)) {
+                            $trimmed = 'https://' . $trimmed;
+                        }
+                        $cleanLinks[] = $trimmed;
+                    }
+                }
+                $cleanLinks = array_values(array_unique($cleanLinks));
+                Setting::set('social_links', json_encode($cleanLinks), 'social');
+
+                $fb = ''; $li = ''; $yt = ''; $tg = '';
+                foreach ($cleanLinks as $l) {
+                    if (stripos($l, 'facebook.com') !== false && !$fb) $fb = $l;
+                    elseif (stripos($l, 'linkedin.com') !== false && !$li) $li = $l;
+                    elseif (stripos($l, 'youtube.com') !== false && !$yt) $yt = $l;
+                    elseif ((stripos($l, 'telegram.org') !== false || stripos($l, 't.me') !== false) && !$tg) $tg = $l;
+                }
+                Setting::set('social_facebook', $fb, 'social');
+                Setting::set('social_linkedin', $li, 'social');
+                Setting::set('social_youtube', $yt, 'social');
+                Setting::set('social_telegram', $tg, 'social');
             }
-            Setting::set('social_facebook', $fb, 'social');
-            Setting::set('social_linkedin', $li, 'social');
-            Setting::set('social_youtube', $yt, 'social');
-            Setting::set('social_telegram', $tg, 'social');
+            Setting::clearCache();
         }
-        Setting::clearCache();
 
         if ($request->ajax() || $request->wantsJson()) {
             return response()->json([
@@ -751,7 +956,7 @@ class AdminController extends Controller
             'new_password.confirmed'    => 'Xác nhận mật khẩu mới không trùng khớp.',
         ]);
 
-        $user = Auth::user() ?: User::first();
+        $user = Auth::user();
 
         if (!$user || !Hash::check($request->input('current_password'), $user->password)) {
             if ($request->ajax() || $request->wantsJson()) {
@@ -784,6 +989,40 @@ class AdminController extends Controller
         }
 
         return redirect()->route('admin.profile')->with('password_success', 'Đổi mật khẩu thành công! Mật khẩu mới đã được cập nhật an toàn.');
+    }
+
+    /**
+     * Thiết lập hoặc cập nhật Mã PIN Smart OTP 6 số (tự đặt để khôi phục mật khẩu)
+     */
+    public function updateSecurityPin(Request $request)
+    {
+        $user = Auth::user();
+        if (!$user) {
+            return redirect()->route('login');
+        }
+
+        $rules = [
+            'security_pin' => 'required|digits:6|confirmed',
+        ];
+        if (empty($user->google_id)) {
+            $rules['current_password'] = 'required';
+        }
+
+        $request->validate($rules, [
+            'current_password.required' => 'Vui lòng nhập mật khẩu hiện tại để xác nhận.',
+            'security_pin.required'     => 'Vui lòng nhập Mã PIN 6 số.',
+            'security_pin.digits'       => 'Mã PIN Smart OTP phải gồm đúng 6 chữ số.',
+            'security_pin.confirmed'    => 'Xác nhận Mã PIN 6 số không khớp.',
+        ]);
+
+        if (empty($user->google_id) && !Hash::check($request->input('current_password'), $user->password)) {
+            return back()->with('pin_error', 'Mật khẩu hiện tại không chính xác!');
+        }
+
+        $user->security_pin = Hash::make(trim($request->input('security_pin')));
+        $user->save();
+
+        return back()->with('pin_success', 'Đã lưu Mã PIN Smart OTP 6 số thành công! Bạn có thể dùng mã này để tự khôi phục mật khẩu khi quên.');
     }
 
     /**
@@ -1001,17 +1240,33 @@ class AdminController extends Controller
             Proposal::where('id', $id)->update(['is_read' => true]);
         } elseif ($type === 'comment' && !empty($id)) {
             Comment::where('id', $id)->update(['is_read' => true]);
+        } elseif (in_array($type, ['report', 'support'], true) && !empty($id)) {
+            \App\Models\UserNotification::where('id', $id)
+                ->where('user_id', Auth::id())
+                ->update(['is_read' => true]);
         }
 
-        $unreadProposals = Proposal::where('is_read', false)->count();
+        $unreadProposals = Auth::user()?->isAdmin() ? Proposal::where('is_read', false)->count() : 0;
         $unreadComments = Comment::where('is_read', false)->count();
-        $totalUnread = $unreadProposals + $unreadComments;
+        $unreadReports = \App\Models\UserNotification::where('user_id', Auth::id())
+            ->where('type', 'comment_report')
+            ->where('is_read', false)
+            ->count();
+        $unreadSupports = Auth::user()?->isAdmin()
+            ? \App\Models\UserNotification::where('user_id', Auth::id())
+                ->where('type', 'password_support')
+                ->where('is_read', false)
+                ->count()
+            : 0;
+        $totalUnread = $unreadProposals + $unreadComments + $unreadReports + $unreadSupports;
 
         return response()->json([
             'success'         => true,
             'unread_count'    => $totalUnread,
             'proposals_count' => $unreadProposals,
             'comments_count'  => $unreadComments,
+            'reports_count'   => $unreadReports,
+            'supports_count'  => $unreadSupports,
         ]);
     }
 
@@ -1020,14 +1275,22 @@ class AdminController extends Controller
      */
     public function markNotificationsRead()
     {
-        Proposal::where('is_read', false)->update(['is_read' => true]);
+        if (Auth::user()?->isAdmin()) {
+            Proposal::where('is_read', false)->update(['is_read' => true]);
+        }
         Comment::where('is_read', false)->update(['is_read' => true]);
+        \App\Models\UserNotification::where('user_id', Auth::id())
+            ->whereIn('type', ['comment_report', 'password_support'])
+            ->where('is_read', false)
+            ->update(['is_read' => true]);
 
         return response()->json([
             'success'         => true,
             'unread_count'    => 0,
             'proposals_count' => 0,
             'comments_count'  => 0,
+            'reports_count'   => 0,
+            'supports_count'  => 0,
         ]);
     }
 }

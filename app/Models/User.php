@@ -20,7 +20,12 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'google_id',
+        'email_verified_at',
         'password',
+        'security_pin',
+        'role',
+        'is_active',
         'avatar',
         'avatar_history',
         'phone',
@@ -35,6 +40,7 @@ class User extends Authenticatable
      */
     protected $hidden = [
         'password',
+        'security_pin',
         'remember_token',
     ];
 
@@ -47,7 +53,28 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
         'avatar_history' => 'array',
+        'is_active' => 'boolean',
     ];
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function isSubadmin(): bool
+    {
+        return $this->role === 'subadmin';
+    }
+
+    public function canAccessAdmin(): bool
+    {
+        return in_array($this->role, ['admin', 'subadmin'], true);
+    }
+
+    public function bookmarks()
+    {
+        return $this->hasMany(Bookmark::class, 'user_id');
+    }
 
     /**
      * Đường dẫn ảnh đại diện an toàn (tự động fallback về ảnh mặc định nếu file không tồn tại)

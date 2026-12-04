@@ -2,7 +2,7 @@
      TOPBAR MEDIAN UI (TÌM KIẾM, DARK MODE & THÔNG TIN ADMIN)
      ====================================================================== -->
 <header class="main-topbar">
-    <div style="display: flex; align-items: center; gap: 0.65rem;">
+    <div class="app-s-2">
         <!-- NÚT MỞ SIDEBAR TRÊN ĐIỆN THOẠI (HAMBURGER MENU) -->
         <button type="button" class="btn-mobile-sidebar-toggle" id="btnMobileSidebarToggle" title="Mở danh mục menu">
             <i class="fa-solid fa-bars"></i>
@@ -13,19 +13,21 @@
             <span class="mobile-brand-name">{{ $siteSettings['site_name'] ?? 'KẾT NỐI' }}</span>
         </a>
 
-        <span class="desktop-breadcrumb" style="font-size: 0.8rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">
+        <span class="desktop-breadcrumb app-s-48">
             @yield('breadcrumb', 'WORKSPACE / DIỄN ĐÀN DOANH NGHIỆP')
         </span>
     </div>
 
-    <!-- THANH TÌM KIẾM CHUẨN MEDIAN UI (CTRL + K & LIVE FILTER) -->
+    <!-- THANH TÌM KIẾM CHUẨN MEDIAN UI (Ẩn ở khu vực tài khoản thành viên) -->
+    @unless(request()->routeIs('user.profile', 'member.bookmarks', 'member.likes'))
     <div class="topbar-search-box">
-        <button type="button" class="topbar-search-icon" id="btnTopSearchSubmit" onclick="performGlobalSearch()" title="Tìm kiếm" style="background: none; border: none; cursor: pointer; color: var(--text-muted); display: flex; align-items: center; justify-content: center; padding: 0 0.5rem;">
+        <button type="button" class="topbar-search-icon app-s-49" id="btnTopSearchSubmit" onclick="performGlobalSearch()" title="Tìm kiếm">
             <i class="fa-solid fa-magnifying-glass"></i>
         </button>
         <input type="text" id="topSearchInput" placeholder="Tìm kiếm bài viết, chủ đề, chiến lược..." value="{{ request('q') }}" autocomplete="off" onkeydown="if(event.key==='Enter') performGlobalSearch()">
         <span class="topbar-kbd-shortcut">Ctrl K</span>
     </div>
+    @endunless
 
     <!-- KHU VỰC THAO TÁC: DARK MODE, THÔNG BÁO & USER -->
     <div class="topbar-user-area">
@@ -34,10 +36,11 @@
             <i class="fa-solid fa-moon"></i>
         </button>
 
-        <!-- Nút & Trung tâm Thông báo Hệ thống Median UI (Chỉ hiển thị khi đã đăng nhập Admin) -->
+        <!-- Nút & Trung tâm Thông báo Hệ thống Median UI (Chỉ hiển thị cho Admin và Subadmin) -->
         @auth
-        <div class="topbar-notif-wrapper" style="position: relative;">
-            <button type="button" class="median-icon-btn" id="topbarNotifBtn" title="Thông báo hệ thống" aria-expanded="false" style="position: relative;">
+        @if(auth()->user()->canAccessAdmin())
+        <div class="topbar-notif-wrapper app-s-50">
+            <button type="button" class="median-icon-btn app-s-50" id="topbarNotifBtn" title="Thông báo hệ thống" aria-expanded="false">
                 <i class="fa-regular fa-bell"></i>
                 <span class="median-badge-dot notif-badge-dot" style="display: {{ ($unreadNotifCount ?? 0) > 0 ? 'block' : 'none' }};"></span>
                 @if(($unreadNotifCount ?? 0) > 0)
@@ -48,9 +51,9 @@
             <!-- DROPDOWN TRUNG TÂM THÔNG BÁO CHO ADMIN -->
             <div id="topbarNotifDropdown" class="notif-dropdown-menu" style="display: none;">
                 <div class="notif-header">
-                    <div style="display: flex; align-items: center; gap: 0.5rem;">
-                        <h4 style="margin: 0; font-size: 0.92rem; font-weight: 800; color: var(--text-title); display: flex; align-items: center; gap: 0.45rem;">
-                            <i class="fa-solid fa-bell" style="color: var(--executive-blue); font-size: 0.85rem;"></i> Thông báo
+                    <div class="app-s-51">
+                        <h4 class="app-s-52">
+                            <i class="fa-solid fa-bell app-s-53"></i> Thông báo
                         </h4>
                         <span class="notif-pill-count" id="notifPillCount">{{ $unreadNotifCount ?? 0 }} mới</span>
                     </div>
@@ -59,21 +62,32 @@
                     </button>
                 </div>
 
-                <!-- BỘ LỌC THÔNG BÁO (TẤT CẢ / ĐỀ XUẤT / BÌNH LUẬN) -->
+                <!-- BỘ LỌC THÔNG BÁO -->
                 <div class="notif-filter-tabs">
                     <button type="button" class="notif-tab active" data-filter="all">Tất cả</button>
+                    @if(auth()->user()->isAdmin())
                     <button type="button" class="notif-tab" data-filter="proposal">
                         Đề xuất @if(($pendingProposalsCount ?? 0) > 0)<span class="notif-tab-badge" id="notifTabProposalBadge">{{ $pendingProposalsCount }}</span>@endif
                     </button>
+                    @endif
                     <button type="button" class="notif-tab" data-filter="comment">
                         Bình luận @if(($recentCommentsCount ?? 0) > 0)<span class="notif-tab-badge" id="notifTabCommentBadge">{{ $recentCommentsCount }}</span>@endif
+                    </button>
+                    <button type="button" class="notif-tab" data-filter="report">
+                        Báo cáo @if(($unreadReportCount ?? 0) > 0)<span class="notif-tab-badge app-s-54" id="notifTabReportBadge">{{ $unreadReportCount }}</span>@endif
+                    </button>
+                    <button type="button" class="notif-tab" data-filter="support">
+                        Cấp MK @if(($unreadSupportCount ?? 0) > 0)<span class="notif-tab-badge app-s-55" id="notifTabSupportBadge">{{ $unreadSupportCount }}</span>@endif
                     </button>
                 </div>
 
                 <!-- DANH SÁCH CÁC THÔNG BÁO -->
                 <div class="notif-body-list" id="notifItemsList">
                     @php
-                        $hasAnyNotif = (isset($latestProposals) && $latestProposals->count() > 0) || (isset($latestComments) && $latestComments->count() > 0);
+                        $hasAnyNotif = (auth()->user()->isAdmin() && isset($latestProposals) && $latestProposals->count() > 0)
+                            || (isset($latestPasswordSupports) && $latestPasswordSupports->count() > 0)
+                            || (isset($latestComments) && $latestComments->count() > 0)
+                            || (isset($latestCommentReports) && $latestCommentReports->count() > 0);
                     @endphp
 
                     @if(!$hasAnyNotif)
@@ -82,8 +96,8 @@
                             <p>Không có thông báo mới nào</p>
                         </div>
                     @else
-                        {{-- 1. Danh sách Đề xuất hợp tác --}}
-                        @if(isset($latestProposals))
+                        {{-- 1. Danh sách Đề xuất hợp tác (Chỉ Admin) --}}
+                        @if(auth()->user()->isAdmin() && isset($latestProposals))
                             @foreach($latestProposals as $p)
                                 <a href="{{ route('admin.proposals.index', ['proposal_id' => $p->id]) }}" class="notif-item notif-item-proposal {{ !$p->is_read ? 'unread' : '' }}" data-notif-type="proposal" data-notif-id="{{ $p->id }}" data-is-read="{{ $p->is_read ? '1' : '0' }}">
                                     <div class="notif-icon-circle icon-proposal">
@@ -129,46 +143,222 @@
                                 </a>
                             @endforeach
                         @endif
+                        {{-- 3. Danh sách Báo cáo bình luận (Admin & Subadmin) --}}
+                        @if(isset($latestCommentReports))
+                            @foreach($latestCommentReports as $r)
+                                <a href="{{ route('admin.comments', ['filter' => 'reported']) }}" class="notif-item notif-item-report {{ !$r->is_read ? 'unread' : '' }}" data-notif-type="report" data-notif-id="{{ $r->id }}" data-is-read="{{ $r->is_read ? '1' : '0' }}">
+                                    <div class="notif-icon-circle app-s-56">
+                                        <i class="fa-solid fa-flag"></i>
+                                    </div>
+                                    <div class="notif-item-info">
+                                        <div class="notif-item-top">
+                                            <span class="notif-item-author">{{ $r->actor_name }}</span>
+                                            <span class="notif-item-badge app-s-57">Báo cáo</span>
+                                            <span class="notif-item-time">{{ $r->created_at ? $r->created_at->diffForHumans() : '' }}</span>
+                                        </div>
+                                        <div class="notif-item-content">
+                                            {{ \Illuminate\Support\Str::limit($r->message, 68) }}
+                                        </div>
+                                        @if($r->post)
+                                            <div class="notif-item-subtext"><i class="fa-solid fa-newspaper"></i> {{ \Illuminate\Support\Str::limit($r->post->title, 38) }}</div>
+                                        @endif
+                                    </div>
+                                </a>
+                            @endforeach
+                        @endif
+
+                        {{-- 4. Danh sách Yêu cầu cấp lại mật khẩu (Admin & Subadmin) --}}
+                        @if(isset($latestPasswordSupports))
+                            @foreach($latestPasswordSupports as $sp)
+                                <a href="{{ route('admin.password.requests') }}" class="notif-item notif-item-support {{ !$sp->is_read ? 'unread' : '' }}" data-notif-type="support" data-notif-id="{{ $sp->id }}" data-is-read="{{ $sp->is_read ? '1' : '0' }}">
+                                    <div class="notif-icon-circle app-s-58">
+                                        <i class="fa-solid fa-key"></i>
+                                    </div>
+                                    <div class="notif-item-info">
+                                        <div class="notif-item-top">
+                                            <span class="notif-item-author">{{ $sp->actor_name }}</span>
+                                            <span class="notif-item-badge app-s-59">Cấp MK</span>
+                                            <span class="notif-item-time">{{ $sp->created_at ? $sp->created_at->diffForHumans() : '' }}</span>
+                                        </div>
+                                        <div class="notif-item-content">
+                                            {{ \Illuminate\Support\Str::limit($sp->message, 75) }}
+                                        </div>
+                                    </div>
+                                </a>
+                            @endforeach
+                        @endif
                     @endif
                 </div>
 
                 <!-- FOOTER CHUYỂN HƯỚNG TRANG QUẢN TRỊ -->
                 <div class="notif-footer">
+                    @if(auth()->user()->isAdmin())
                     <a href="{{ route('admin.proposals.index') }}" class="notif-footer-link">
                         <i class="fa-solid fa-inbox"></i> Xem tất cả Đề xuất
                     </a>
-                    <span style="color: var(--border-light, #e2e8f0);">|</span>
+                    <span class="app-s-60">|</span>
+                    @endif
                     <a href="{{ route('admin.comments') }}" class="notif-footer-link">
-                        <i class="fa-solid fa-comments"></i> Xem tất cả Bình luận
+                        <i class="fa-solid fa-comments"></i> Tất cả Bình luận
+                    </a>
+                    <span class="app-s-60">|</span>
+                    <a href="{{ route('admin.comments', ['filter' => 'reported']) }}" class="notif-footer-link" style="color: #dc2626;">
+                        <i class="fa-solid fa-flag"></i> Bị báo cáo
                     </a>
                 </div>
             </div>
         </div>
+        @else
+        <!-- CHUÔNG THÔNG BÁO CÁ NHÂN CHO THÀNH VIÊN -->
+        <div class="topbar-member-notif-wrap app-s-50">
+            <button type="button" class="median-icon-btn app-s-50" id="memberNotifBtn" onclick="toggleMemberNotifDropdown(event)" title="Thông báo của bạn">
+                <i class="fa-regular fa-bell"></i>
+                @if(($memberUnreadCount ?? 0) > 0)
+                    <span class="notif-badge-counter">{{ $memberUnreadCount > 9 ? '9+' : $memberUnreadCount }}</span>
+                @endif
+            </button>
 
-        <!-- THÔNG TIN TÀI KHOẢN ADMIN ĐÃ ĐĂNG NHẬP -->
-        <a href="{{ route('admin.profile') }}" class="topbar-admin-profile-link" style="display: flex; align-items: center; gap: 0.5rem; text-decoration: none; color: inherit; flex-shrink: 0;" title="Hồ sơ quản trị viên">
-            <div class="topbar-avatar" style="border-radius: 6px; overflow: hidden; width: 34px; height: 34px; flex-shrink: 0; border: 1.5px solid var(--border-card);">
-                <img id="topbarAvatarImg" src="{{ asset($currentUser?->avatar ?? 'assets/images/admin-khanh.jpg') }}" alt="Avatar Admin" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.onerror=null; this.src='{{ asset('assets/images/admin-khanh.jpg') }}';">
-            </div>
-            <div class="topbar-user-info" style="display: flex; flex-direction: column; line-height: 1.2;">
-                <span class="topbar-user-name" id="topbarUserName" style="font-size: 0.84rem; font-weight: 800; color: var(--text-title); white-space: nowrap;">{{ $currentUser?->name ?? 'Admin' }}</span>
-                <span class="topbar-user-role" id="topbarUserRole" style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600; white-space: nowrap;">{{ $currentUser?->role_title ?? 'Quản trị viên' }}</span>
-            </div>
-        </a>
+            <div id="memberNotifDropdown" class="notif-dropdown-menu" style="display: none;">
+                <div class="notif-header">
+                    <div class="app-s-51">
+                        <h4 class="app-s-52">
+                            <i class="fa-solid fa-bell app-s-53"></i> Thông báo của bạn
+                        </h4>
+                        <span class="notif-pill-count">{{ $memberUnreadCount ?? 0 }} mới</span>
+                    </div>
+                    @if(($memberUnreadCount ?? 0) > 0)
+                    <form class="app-s-61" action="{{ route('member.notifications.read') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="btn-mark-all-read" title="Đánh dấu đã đọc">
+                            <i class="fa-solid fa-check-double"></i> Đã đọc
+                        </button>
+                    </form>
+                    @endif
+                </div>
 
-        <form id="topbarLogoutForm" action="{{ route('logout') }}" method="POST" style="display: none;">
-            @csrf
-        </form>
-        <button type="button" class="median-icon-btn btn-topbar-logout" onclick="if(confirm('Bạn có chắc chắn muốn đăng xuất khỏi quản trị?')) document.getElementById('topbarLogoutForm').submit();" title="Đăng xuất khỏi hệ thống" style="color: #ef4444; flex-shrink: 0;">
-            <i class="fa-solid fa-arrow-right-from-bracket"></i>
-        </button>
+                <div class="notif-body-list app-s-62">
+                    @if(isset($memberNotifications) && $memberNotifications->count() > 0)
+                        @foreach($memberNotifications as $mn)
+                            <a href="{{ route('member.notifications.go', $mn->id) }}" class="notif-item {{ !$mn->is_read ? 'unread' : '' }}">
+                                <div class="notif-icon-circle" style="background: {{ $mn->type === 'comment_like' ? '#fff1f2' : '#eff6ff' }}; color: {{ $mn->type === 'comment_like' ? '#e11d48' : 'var(--executive-blue)' }};">
+                                    <i class="fa-solid {{ $mn->type === 'comment_like' ? 'fa-heart' : 'fa-reply' }}"></i>
+                                </div>
+                                <div class="notif-item-info">
+                                    <div class="notif-item-top">
+                                        <span class="notif-item-author">{{ $mn->actor_name }}</span>
+                                        <span class="notif-item-time">{{ $mn->created_at ? $mn->created_at->diffForHumans() : '' }}</span>
+                                    </div>
+                                    <div class="notif-item-content">{{ $mn->message }}</div>
+                                </div>
+                            </a>
+                        @endforeach
+                    @else
+                        <div class="notif-empty-state">
+                            <i class="fa-regular fa-bell-slash"></i>
+                            <p>Chưa có ai thả tim hoặc trả lời bình luận của bạn</p>
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </div>
+@endif
+
+        <!-- DROPDOWN TÀI KHOẢN GÓC PHẢI -->
+        <div class="topbar-user-dropdown-wrap app-s-63">
+            <button class="app-s-64" type="button" id="topbarUserDropdownBtn" onclick="toggleTopbarUserMenu(event)">
+                <div class="topbar-avatar app-s-65">
+                    <img id="topbarAvatarImg" src="{{ asset($currentUser?->avatar ?? 'assets/images/admin-khanh.jpg') }}" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.onerror=null; this.src='{{ asset('assets/images/admin-khanh.jpg') }}';">
+                </div>
+                <div class="topbar-user-info app-s-66">
+                    <span class="topbar-user-name app-s-67" id="topbarUserName">{{ $currentUser?->name ?? 'Thành viên' }}</span>
+                    <span class="topbar-user-role app-s-68" id="topbarUserRole">
+                        @if(auth()->user()->isAdmin())
+                            {{ $currentUser?->role_title ?? 'Quản trị viên' }}
+                        @elseif(auth()->user()->isSubadmin())
+                            Subadmin
+                        @else
+                            Thành viên
+                        @endif
+                    </span>
+                </div>
+                <i class="fa-solid fa-chevron-down app-s-69"></i>
+            </button>
+
+            <div id="topbarUserDropdownMenu" style="display: none; position: absolute; right: 0; top: calc(100% + 8px); min-width: 220px; background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 10px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14); padding: 0.45rem; z-index: 999;">
+                <div class="app-s-70">
+                    <div class="app-s-71">{{ $currentUser?->name }}</div>
+                    <div class="app-s-72">{{ $currentUser?->email }}</div>
+                </div>
+
+                @if(auth()->user()->canAccessAdmin())
+                    <a href="{{ route('admin.posts') }}" class="topbar-dropdown-link">
+                        <i class="fa-solid fa-shield-halved app-s-73"></i>
+                        <span>{{ auth()->user()->isAdmin() ? 'Trang Quản trị' : 'Quản trị (Subadmin)' }}</span>
+                    </a>
+                    @if(auth()->user()->isAdmin())
+                    <a href="{{ route('admin.users.index') }}" class="topbar-dropdown-link">
+                        <i class="fa-solid fa-users-gear app-s-74"></i>
+                        <span>Quản lý tài khoản</span>
+                    </a>
+                    @endif
+                    @if(auth()->user()->isSubadmin())
+                    <a href="{{ route('member.bookmarks') }}" class="topbar-dropdown-link">
+                        <i class="fa-solid fa-bookmark app-s-73"></i>
+                        <span>Bài viết đã lưu</span>
+                    </a>
+                    <a href="{{ route('member.likes') }}" class="topbar-dropdown-link">
+                        <i class="fa-solid fa-heart app-s-75"></i>
+                        <span>Bài viết đã thích</span>
+                    </a>
+                    @endif
+                    <a href="{{ route('admin.profile') }}" class="topbar-dropdown-link">
+                        <i class="fa-solid fa-user-pen app-s-76"></i>
+                        <span>Chỉnh sửa thông tin</span>
+                    </a>
+                    @if(auth()->user()->isAdmin())
+                    <a href="{{ route('admin.theme') }}" class="topbar-dropdown-link">
+                        <i class="fa-solid fa-palette app-s-76"></i>
+                        <span>Cài đặt giao diện</span>
+                    </a>
+                    @endif
+                    <div class="app-s-77"></div>
+                @else
+                    <a href="{{ route('member.bookmarks') }}" class="topbar-dropdown-link">
+                        <i class="fa-solid fa-bookmark app-s-73"></i>
+                        <span>Bài viết đã lưu</span>
+                    </a>
+                    <a href="{{ route('member.likes') }}" class="topbar-dropdown-link">
+                        <i class="fa-solid fa-heart app-s-75"></i>
+                        <span>Bài viết đã thích</span>
+                    </a>
+                    <a href="{{ route('user.profile') }}" class="topbar-dropdown-link">
+                        <i class="fa-solid fa-user-pen app-s-76"></i>
+                        <span>Chỉnh sửa thông tin</span>
+                    </a>
+                    <div class="app-s-77"></div>
+                @endif
+
+                <form class="app-s-78" id="topbarLogoutForm" action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="button" onclick="openLogoutConfirmModal('topbarLogoutForm')" class="topbar-dropdown-link app-s-79">
+                        <i class="fa-solid fa-arrow-right-from-bracket app-s-80"></i>
+                        <span>Đăng xuất</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+@else
+        <div class="app-s-81">
+            <a class="app-s-82" href="{{ route('login') }}">Đăng nhập</a>
+            <a class="app-s-83" href="{{ route('register') }}">Đăng ký</a>
+        </div>
         @endauth
     </div>
 
     <!-- THANH TÌM KIẾM MỞ RỘNG TRÊN MOBILE (SLIDE DOWN) -->
     <div class="mobile-search-bar" id="mobileSearchBar" style="display: none;">
         <form action="{{ route('home') }}" method="GET" class="mobile-search-form" id="mobileSearchForm" onsubmit="event.preventDefault(); performGlobalSearch();">
-            <button type="submit" class="mobile-search-icon" style="background:none;border:none;cursor:pointer;color:var(--text-muted);display:flex;align-items:center;padding:0;">
+            <button type="submit" class="mobile-search-icon app-s-84">
                 <i class="fa-solid fa-magnifying-glass"></i>
             </button>
             <input 

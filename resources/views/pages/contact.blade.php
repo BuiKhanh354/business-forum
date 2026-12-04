@@ -6,64 +6,52 @@
 @section('content')
 <main class="main-content-scroll">
 <!-- BREADCRUMB -->
-        <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1rem;">
-          <a href="{{ route('home') }}" style="color: var(--text-muted); text-decoration: none;">Trang chủ</a>
+        <div class="app-s-233">
+          <a class="app-s-86" href="{{ route('home') }}">Trang chủ</a>
           <span>/</span>
-          <span style="color: var(--text-title); font-weight: 600;">Liên hệ & Kết nối Hợp tác</span>
+          <span class="app-s-87">Liên hệ & Kết nối Hợp tác</span>
         </div>
 
         <!-- ====================================================================
              HEADER TRANG LIÊN HỆ & KẾT NỐI HỢP TÁC
              ==================================================================== -->
-        <div class="content-header-row" style="margin-bottom: 2rem;">
+        <div class="content-header-row app-s-88">
           <div>
-            <h1 class="forum-main-title" style="display: flex; align-items: center; gap: 0.65rem;">
-              <i class="fa-solid fa-handshake" style="color: var(--executive-blue);"></i>
+            <h1 class="forum-main-title app-s-2">
+              <i class="fa-solid fa-handshake app-s-94"></i>
               <span>Liên hệ & Kết nối Hợp tác</span>
             </h1>
             <p class="forum-subtitle">
-              Kết nối trực tiếp cùng Ban Quản trị KẾT NỐI • Tiếp nhận đề xuất hợp tác, tài trợ và phát triển kinh doanh.
+              {{ $siteSettings['contact_subtitle'] ?? 'Kết nối trực tiếp cùng Ban Quản trị • Tiếp nhận đề xuất hợp tác, tài trợ và phát triển kinh doanh.' }}
             </p>
           </div>
-          <div style="display: flex; align-items: center; gap: 0.75rem;">
-            <a href="{{ route('about') }}" class="btn-median-read" style="background: var(--bg-card); color: var(--text-title); border: 1px solid var(--border-card);">
+          <div class="app-s-27">
+            <a href="{{ route('about') }}" class="btn-median-read app-s-234">
               <i class="fa-solid fa-user"></i> Về nhà sáng lập
             </a>
           </div>
         </div>
 
-        <!-- DẢI ĐỐI TÁC DOANH NGHIỆP & CƠ QUAN TRUYỀN THÔNG KINH TẾ (CORP PARTNERS) -->
-        <div class="corp-partners-strip" style="margin-bottom: 2rem;">
+        <!-- DẢI ĐỐI TÁC DOANH NGHIỆP & CƠ QUAN TRUYỀN THÔNG KINH TẾ (TÙY CHỈNH TỪ ADMIN) -->
+        @php
+          $rawPartners = $siteSettings['contact_partners'] ?? 'FORBES VIETNAM, BLOOMBERG, VNEXPRESS KINH DOANH, TECHCOMBANK PRIORITY, VINGROUP CAPITAL, FPT ENTERPRISE';
+          $partnerList = array_values(array_filter(array_map('trim', explode(',', $rawPartners))));
+        @endphp
+        @if(count($partnerList) > 0)
+        <div class="corp-partners-strip app-s-88">
           <div class="corp-partners-heading">
-            Mạng lưới đối tác doanh nghiệp & cơ quan truyền thông kinh tế
+            Mạng lưới đối tác doanh nghiệp &amp; cơ quan truyền thông kinh tế
           </div>
           <div class="corp-partners-grid">
-            <div class="corp-partner-item" title="Forbes Vietnam">
-              <i class="fa-solid fa-newspaper"></i>
-              <span>FORBES VIETNAM</span>
-            </div>
-            <div class="corp-partner-item" title="Bloomberg Markets">
-              <i class="fa-solid fa-chart-line"></i>
-              <span>BLOOMBERG</span>
-            </div>
-            <div class="corp-partner-item" title="VnExpress Kinh Doanh">
-              <i class="fa-solid fa-globe"></i>
-              <span>VNEXPRESS KINH DOANH</span>
-            </div>
-            <div class="corp-partner-item" title="Techcombank Priority">
+            @foreach($partnerList as $pName)
+            <div class="corp-partner-item" title="{{ $pName }}">
               <i class="fa-solid fa-building-columns"></i>
-              <span>TECHCOMBANK PRIORITY</span>
+              <span>{{ mb_strtoupper($pName, 'UTF-8') }}</span>
             </div>
-            <div class="corp-partner-item" title="Vingroup Capital">
-              <i class="fa-solid fa-city"></i>
-              <span>VINGROUP CAPITAL</span>
-            </div>
-            <div class="corp-partner-item" title="FPT Enterprise">
-              <i class="fa-solid fa-microchip"></i>
-              <span>FPT ENTERPRISE</span>
-            </div>
+            @endforeach
           </div>
         </div>
+        @endif
 
         <!-- ====================================================================
              4 THẺ CHỈ SỐ CAM KẾT & MẠNG LƯỚI
@@ -121,7 +109,7 @@
           <div class="contact-card-box">
             <div class="contact-box-header">
               <h2 class="contact-box-title">
-                <i class="fa-solid fa-paper-plane" style="color: var(--executive-blue);"></i>
+                <i class="fa-solid fa-paper-plane app-s-94"></i>
                 Gửi Đề xuất / Thư ngỏ Hợp tác
               </h2>
               <p class="contact-box-subtitle">
@@ -130,18 +118,18 @@
             </div>
 
             @if(session('success'))
-              <div style="background-color: #dcfce7; border: 1px solid #86efac; color: #166534; padding: 1rem 1.25rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 0.9rem; font-weight: 600; display: flex; align-items: center; gap: 0.65rem;">
-                <i class="fa-solid fa-circle-check" style="font-size: 1.25rem; color: #16a34a; flex-shrink: 0;"></i>
+              <div class="app-s-235">
+                <i class="fa-solid fa-circle-check app-s-236"></i>
                 <div>{{ session('success') }}</div>
               </div>
             @endif
 
             @if($errors->any())
-              <div style="background-color: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 1rem 1.25rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 0.88rem;">
-                <div style="font-weight: 700; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.5rem;">
+              <div class="app-s-237">
+                <div class="app-s-238">
                   <i class="fa-solid fa-triangle-exclamation"></i> Có thông tin chưa hợp lệ:
                 </div>
-                <ul style="margin: 0; padding-left: 1.25rem;">
+                <ul class="app-s-239">
                   @foreach($errors->all() as $error)
                     <li>{{ $error }}</li>
                   @endforeach
@@ -154,14 +142,14 @@
 
               <!-- Hàng 1: Họ tên + Email -->
               <div class="contact-form-row">
-                <div class="contact-form-group" style="margin-bottom: 0;">
+                <div class="contact-form-group app-s-240">
                   <label class="contact-form-label" for="senderName">
                     Họ và tên người gửi <span class="req">*</span>
                   </label>
                   <input type="text" name="name" id="senderName" class="contact-form-input" placeholder="Ví dụ: Nguyễn Văn An" value="{{ old('name') }}" required>
                 </div>
 
-                <div class="contact-form-group" style="margin-bottom: 0;">
+                <div class="contact-form-group app-s-240">
                   <label class="contact-form-label" for="senderEmail">
                     Email công việc / cá nhân <span class="req">*</span>
                   </label>
@@ -171,14 +159,14 @@
 
               <!-- Hàng 2: Số điện thoại + Tên công ty -->
               <div class="contact-form-row">
-                <div class="contact-form-group" style="margin-bottom: 0;">
+                <div class="contact-form-group app-s-240">
                   <label class="contact-form-label" for="senderPhone">
                     Số điện thoại / Zalo <span class="req">*</span>
                   </label>
                   <input type="tel" name="phone" id="senderPhone" class="contact-form-input" placeholder="Ví dụ: 0912 345 678" value="{{ old('phone') }}" required>
                 </div>
 
-                <div class="contact-form-group" style="margin-bottom: 0;">
+                <div class="contact-form-group app-s-240">
                   <label class="contact-form-label" for="senderCompany">
                     Tên Doanh nghiệp / Tổ chức
                   </label>
@@ -188,14 +176,14 @@
 
               <!-- Hàng 3: Chức vụ + Mục đích kết nối -->
               <div class="contact-form-row">
-                <div class="contact-form-group" style="margin-bottom: 0;">
+                <div class="contact-form-group app-s-240">
                   <label class="contact-form-label" for="senderRole">
                     Chức vụ / Vai trò
                   </label>
                   <input type="text" name="role" id="senderRole" class="contact-form-input" placeholder="Ví dụ: CEO, Giám đốc Chiến lược, Trợ lý..." value="{{ old('role') }}">
                 </div>
 
-                <div class="contact-form-group" style="margin-bottom: 0;">
+                <div class="contact-form-group app-s-240">
                   <label class="contact-form-label" for="contactPurpose">
                     Mục đích kết nối <span class="req">*</span>
                   </label>
@@ -231,9 +219,9 @@
               <div class="contact-form-group">
                 <label class="contact-form-label">
                   <span>Hồ sơ năng lực / Tài liệu đính kèm (nếu có)</span>
-                  <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: normal;">PDF, DOCX, PPTX &le; 10MB</span>
+                  <span class="app-s-241">PDF, DOCX, PPTX &le; 10MB</span>
                 </label>
-                <div class="contact-upload-zone" id="uploadZoneTrigger" style="cursor: pointer; transition: all 0.2s ease;">
+                <div class="contact-upload-zone app-s-242" id="uploadZoneTrigger">
                   <input type="file" name="file_attachment" id="fileAttachment" style="display: none;" accept=".pdf,.doc,.docx,.ppt,.pptx,.zip,image/*">
                   <div class="contact-upload-icon" id="uploadIconWrapper">
                     <i class="fa-solid fa-cloud-arrow-up"></i>
@@ -267,41 +255,56 @@
           <!-- ================================================================
                CỘT PHẢI: THÔNG TIN TRỰC TIẾP, VĂN PHÒNG, FAQ & BẢN ĐỒ
                ================================================================ -->
-          <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+          <div class="app-s-243">
 
             <!-- CARD 1: THÔNG TIN TRỰC TIẾP & VĂN PHÒNG TIẾP ĐÓN -->
             <div class="contact-card-box">
-              <div class="contact-box-header" style="margin-bottom: 1.15rem; padding-bottom: 0.75rem;">
-                <h3 class="contact-box-title" style="font-size: 1.05rem;">
-                  <i class="fa-solid fa-address-card" style="color: var(--executive-blue);"></i>
+              <div class="contact-box-header app-s-244">
+                <h3 class="contact-box-title app-s-245">
+                  <i class="fa-solid fa-address-card app-s-94"></i>
                   Kênh liên hệ trực tiếp
                 </h3>
+                @if(auth()->check() && auth()->user()->isAdmin())
+                  <a class="app-s-246" href="{{ route('admin.contact.settings') }}">
+                    <i class="fa-solid fa-pen"></i> Tùy chỉnh
+                  </a>
+                @endif
               </div>
 
+              @php
+                $cAddr1 = $siteSettings['contact_address'] ?? '';
+                $cAddr2 = $siteSettings['contact_address_2'] ?? '';
+                $cEmail = $siteSettings['contact_email'] ?? ($authorUser?->email ?? '');
+                $cPhone = $siteSettings['contact_hotline'] ?? ($authorUser?->phone ?? '');
+                $cHours = $siteSettings['contact_working_hours'] ?? "Thứ Hai - Thứ Sáu: 08:30 - 18:00\nThứ Bảy: 09:00 - 12:00 (Hẹn trước)";
+              @endphp
+
               <div class="contact-info-list">
-                <!-- Địa chỉ TP.HCM -->
+                @if(!empty($cAddr1))
                 <div class="contact-info-item">
                   <div class="contact-info-icon-badge">
                     <i class="fa-solid fa-building"></i>
                   </div>
                   <div>
-                    <div class="contact-info-label">Trụ sở tiếp đón (TP. Hồ Chí Minh)</div>
-                    <div class="contact-info-value">Tầng 18, Bitexco Financial Tower, Số 2 Hải Triều, P. Bến Nghé, Quận 1</div>
+                    <div class="contact-info-label">Trụ sở tiếp đón</div>
+                    <div class="contact-info-value">{{ $cAddr1 }}</div>
                   </div>
                 </div>
+                @endif
 
-                <!-- Địa chỉ Hà Nội -->
+                @if(!empty($cAddr2))
                 <div class="contact-info-item">
                   <div class="contact-info-icon-badge">
                     <i class="fa-solid fa-landmark"></i>
                   </div>
                   <div>
-                    <div class="contact-info-label">Văn phòng kết nối (Hà Nội)</div>
-                    <div class="contact-info-value">Tầng 12, Keangnam Landmark 72, Đường Phạm Hùng, Nam Từ Liêm</div>
+                    <div class="contact-info-label">Văn phòng kết nối</div>
+                    <div class="contact-info-value">{{ $cAddr2 }}</div>
                   </div>
                 </div>
+                @endif
 
-                <!-- Email -->
+                @if(!empty($cEmail))
                 <div class="contact-info-item">
                   <div class="contact-info-icon-badge">
                     <i class="fa-solid fa-envelope"></i>
@@ -309,39 +312,39 @@
                   <div>
                     <div class="contact-info-label">Email chính thức</div>
                     <div class="contact-info-value">
-                      <a href="mailto:ketnoi@gmail.vn">ketnoi@gmail.vn</a> &bull; 
-                      <a href="mailto:banbientap@ketnoi.vn">banbientap@ketnoi.vn</a>
+                      <a href="mailto:{{ $cEmail }}">{{ $cEmail }}</a>
                     </div>
                   </div>
                 </div>
+                @endif
 
-                <!-- Hotline -->
+                @if(!empty($cPhone))
                 <div class="contact-info-item">
                   <div class="contact-info-icon-badge">
                     <i class="fa-solid fa-phone"></i>
                   </div>
                   <div>
-                    <div class="contact-info-label">Hotline & Zalo Doanh nghiệp</div>
+                    <div class="contact-info-label">Hotline &amp; Zalo Doanh nghiệp</div>
                     <div class="contact-info-value">
-                      <a href="tel:0900123456" style="color: var(--executive-blue); font-weight: 700;">0900 123 456</a> 
-                      <span style="font-size: 0.78rem; color: #16a34a; font-weight: 600; margin-left: 0.35rem;">(Hỗ trợ 24/7)</span>
+                      <a class="app-s-247" href="tel:{{ preg_replace('/\s+/', '', $cPhone) }}">{{ $cPhone }}</a>
                     </div>
                   </div>
                 </div>
+                @endif
 
-                <!-- Thời gian làm việc -->
+                @if(!empty($cHours))
                 <div class="contact-info-item">
                   <div class="contact-info-icon-badge">
                     <i class="fa-regular fa-clock"></i>
                   </div>
                   <div>
-                    <div class="contact-info-label">Lịch làm việc & Tiếp khách</div>
-                    <div class="contact-info-value" style="font-size: 0.85rem;">
-                      Thứ Hai - Thứ Sáu: 08:30 - 18:00<br>
-                      Thứ Bảy: 09:00 - 12:00 (Hẹn trước)
+                    <div class="contact-info-label">Lịch làm việc &amp; Tiếp khách</div>
+                    <div class="contact-info-value app-s-248">
+                      {!! nl2br(e($cHours)) !!}
                     </div>
                   </div>
                 </div>
+                @endif
               </div>
 
               <!-- Mạng xã hội doanh nghiệp (Tự động nhận diện Icon Tab của mọi website) -->
@@ -356,8 +359,8 @@
                     ]));
                 }
               @endphp
-              <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border-card);">
-                <div class="contact-info-label" style="margin-bottom: 0.5rem;">Mạng lưới & Kênh truyền thông</div>
+              <div class="app-s-249">
+                <div class="contact-info-label app-s-250">Mạng lưới & Kênh truyền thông</div>
                 <div class="contact-social-grid">
                   @foreach($contactSocials as $sUrl)
                     @php
@@ -366,8 +369,8 @@
                         $faviconUrl = "https://www.google.com/s2/favicons?domain=" . ($cleanHost ?: 'example.com') . "&sz=64";
                         $siteName = ucfirst(explode('.', $cleanHost)[0] ?? 'Website');
                     @endphp
-                    <a href="{{ $sUrl }}" target="_blank" rel="noopener noreferrer" class="contact-social-btn" style="display: inline-flex; align-items: center; gap: 0.5rem;">
-                      <img src="{{ $faviconUrl }}" alt="{{ $cleanHost }}" style="width: 18px; height: 18px; object-fit: contain; border-radius: 3px;" onerror="this.src='https://www.google.com/s2/favicons?domain=example.com&sz=64'">
+                    <a href="{{ $sUrl }}" target="_blank" rel="noopener noreferrer" class="contact-social-btn app-s-151">
+                      <img class="app-s-251" src="{{ $faviconUrl }}" alt="{{ $cleanHost }}" onerror="this.src='https://www.google.com/s2/favicons?domain=example.com&sz=64'">
                       <span>{{ $siteName }}</span>
                     </a>
                   @endforeach
@@ -375,28 +378,41 @@
               </div>
             </div>
 
-            <!-- CARD 2: BẢN ĐỒ VỊ TRÍ MÔ PHỎNG SANG TRỌNG -->
-            <div class="contact-card-box" style="padding: 1.25rem;">
+            <!-- CARD 2: BẢN ĐỒ VỊ TRÍ (TÙY CHỈNH TỪ ADMIN) -->
+            @php
+              $mapTitle = $siteSettings['contact_map_title'] ?? '';
+              $mapSub = $siteSettings['contact_map_subtitle'] ?? '';
+              $mapUrl = $siteSettings['contact_map_url'] ?? '';
+            @endphp
+            @if(!empty($mapTitle) || !empty($mapUrl))
+            <div class="contact-card-box app-s-252">
               <div class="contact-map-card">
                 <div class="contact-map-mock">
                   <div class="contact-map-pin">
                     <i class="fa-solid fa-location-dot"></i>
                   </div>
-                  <div class="contact-map-title">Bitexco Financial Tower</div>
-                  <div class="contact-map-subtitle">Số 2 Hải Triều, P. Bến Nghé, Quận 1, TP. Hồ Chí Minh</div>
-                  <a href="https://maps.google.com" target="_blank" class="btn-open-map">
+                  @if(!empty($mapTitle))
+                  <div class="contact-map-title">{{ $mapTitle }}</div>
+                  @endif
+                  @if(!empty($mapSub))
+                  <div class="contact-map-subtitle">{{ $mapSub }}</div>
+                  @endif
+                  @if(!empty($mapUrl))
+                  <a href="{{ $mapUrl }}" target="_blank" rel="noopener noreferrer" class="btn-open-map">
                     <i class="fa-solid fa-arrow-up-right-from-square"></i>
                     <span>Xem bản đồ vệ tinh</span>
                   </a>
+                  @endif
                 </div>
               </div>
             </div>
+            @endif
 
             <!-- CARD 3: CÂU HỎI THƯỜNG GẶP (FAQ MINI) -->
             <div class="contact-card-box">
-              <div class="contact-box-header" style="margin-bottom: 1rem; padding-bottom: 0.65rem;">
-                <h3 class="contact-box-title" style="font-size: 1.05rem;">
-                  <i class="fa-solid fa-circle-question" style="color: var(--executive-blue);"></i>
+              <div class="contact-box-header app-s-253">
+                <h3 class="contact-box-title app-s-254">
+                  <i class="fa-solid fa-circle-question app-s-94"></i>
                   Câu hỏi thường gặp
                 </h3>
               </div>

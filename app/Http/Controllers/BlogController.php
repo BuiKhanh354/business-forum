@@ -14,7 +14,9 @@ class BlogController extends Controller
      */
     public function home(Request $request)
     {
-        $query = Post::with(['categoryItem', 'comments'])->where('is_published', true);
+        $query = Post::with(['categoryItem', 'author'])
+            ->withCount('comments')
+            ->where('is_published', true);
 
         if ($request->filled('cat')) {
             $catSlug = $request->query('cat');
@@ -33,7 +35,22 @@ class BlogController extends Controller
             });
         }
 
-        $posts = $query->orderBy('id', 'desc')->get();
+        // Luôn ưu tiên bài viết được Ghim lên đầu Trang chủ, sau đó sắp xếp theo lựa chọn
+        $query->orderBy('is_pinned', 'desc');
+        $currentSort = $request->query('sort', 'latest');
+        if ($currentSort === 'views') {
+            $query->orderBy('views_count', 'desc')->orderBy('id', 'desc');
+        } elseif ($currentSort === 'comments') {
+            $query->orderBy('comments_count', 'desc')->orderBy('id', 'desc');
+        } elseif ($currentSort === 'featured') {
+            $query->orderBy('is_featured', 'desc')->orderBy('likes_count', 'desc')->orderBy('id', 'desc');
+        } else {
+            $currentSort = 'latest';
+            $query->orderBy('id', 'desc');
+        }
+
+        $posts = $query->paginate(30)->withQueryString();
+        $totalPublishedPosts = Post::where('is_published', true)->count();
 
         // Lấy danh sách các bài viết nổi bật: lấy theo lượt tim nhiều nhất (likes_count), tối đa 5 bài
         $featuredPosts = Post::where('is_published', true)
@@ -45,7 +62,7 @@ class BlogController extends Controller
 
         $trendingPosts = $featuredPosts;
 
-        return view('pages.home', compact('posts', 'featuredPosts', 'trendingPosts'));
+        return view('pages.home', compact('posts', 'featuredPosts', 'trendingPosts', 'totalPublishedPosts', 'currentSort'));
     }
 
     /**
@@ -53,13 +70,20 @@ class BlogController extends Controller
      */
     public function postDetail($id = null)
     {
+        $withRelations = [
+            'categoryItem',
+            'comments' => function ($q) {
+                $q->whereNull('parent_id')->orderBy('id', 'desc')->with(['user', 'replies.user']);
+            },
+        ];
+
         if ($id) {
-            $post = Post::with(['categoryItem', 'comments'])->findOrFail($id);
+            $post = Post::with($withRelations)->findOrFail($id);
             $post->increment('views_count');
         } else {
-            $post = Post::with(['categoryItem', 'comments'])->where('is_published', true)->orderBy('id', 'desc')->first();
+            $post = Post::with($withRelations)->where('is_published', true)->orderBy('id', 'desc')->first();
             if (!$post) {
-                $post = Post::with(['categoryItem', 'comments'])->firstOrFail();
+                $post = Post::with($withRelations)->firstOrFail();
             }
         }
 
@@ -74,7 +98,14 @@ class BlogController extends Controller
 
         $trendingPosts = $featuredPosts;
 
-        return view('pages.post-detail', compact('post', 'featuredPosts', 'trendingPosts'));
+        $isBookmarked = false;
+        if (\Illuminate\Support\Facades\Auth::check()) {
+            $isBookmarked = \App\Models\Bookmark::where('user_id', \Illuminate\Support\Facades\Auth::id())
+                ->where('post_id', $post->id)
+                ->exists();
+        }
+
+        return view('pages.post-detail', compact('post', 'featuredPosts', 'trendingPosts', 'isBookmarked'));
     }
 
     /**
@@ -87,14 +118,61 @@ class BlogController extends Controller
         $request->validate([
             'content' => 'required|string|max:1000',
             'author_name' => 'nullable|string|max:100',
+            'parent_id' => 'nullable|integer|exists:comments,id',
         ]);
 
-        $post->comments()->create([
-            'author_name' => $request->input('author_name', 'Độc giả thành viên') ?: 'Độc giả thành viên',
+        // Chống spam: giới hạn tối đa 3 bình luận trong 60 giây và cách nhau ít nhất 5 giây
+        $recentTimes = array_filter(session()->get('comment_timestamps', []), fn ($t) => (time() - $t) < 60);
+        if (!empty($recentTimes) && (time() - end($recentTimes)) < 5) {
+            return redirect()->back()->withInput()->with('error', 'Bạn thao tác quá nhanh, vui lòng đợi vài giây rồi thử lại.');
+        }
+        if (count($recentTimes) >= 3) {
+            return redirect()->back()->withInput()->with('error', 'Bạn đã gửi nhiều bình luận liên tiếp. Vui lòng đợi 1 phút trước khi bình luận tiếp.');
+        }
+
+        // Lọc từ khóa nhạy cảm / spam thô tục
+        $rawContent = trim($request->input('content'));
+        $lowerContent = mb_strtolower($rawContent, 'UTF-8');
+        $bannedWords = ['địt', 'đụ', 'lồn', 'cặc', 'buồi', 'đéo', 'vãi lồn', 'clmm', 'đmm', 'ngu lol', 'fuck', 'shit', 'bitch', 'cờ bạc', 'cá độ', 'nhà cái', 'lô đề', 'tài xỉu', 'sex', 'xxx'];
+        foreach ($bannedWords as $bad) {
+            if (str_contains($lowerContent, $bad)) {
+                return redirect()->back()->withInput()->with('error', 'Bình luận chứa từ ngữ không phù hợp với tiêu chuẩn cộng đồng.');
+            }
+        }
+
+        $recentTimes[] = time();
+        session()->put('comment_timestamps', array_values($recentTimes));
+
+        $authUser = \Illuminate\Support\Facades\Auth::user();
+        $authorName = trim((string) $request->input('author_name', ''));
+        if (empty($authorName)) {
+            $authorName = $authUser ? $authUser->name : 'Độc giả thành viên';
+        }
+
+        $newComment = $post->comments()->create([
+            'parent_id' => $request->input('parent_id'),
+            'user_id' => $authUser?->id,
+            'author_name' => $authorName,
+            'author_email' => $authUser?->email,
             'content' => trim($request->input('content')),
             'status' => 'approved',
             'likes_count' => 0,
         ]);
+
+        // Gửi thông báo cho chủ bình luận cha nếu có người trả lời
+        if (!empty($newComment->parent_id)) {
+            $parentComment = \App\Models\Comment::find($newComment->parent_id);
+            if ($parentComment && $parentComment->user_id && $parentComment->user_id !== $authUser?->id) {
+                \App\Models\UserNotification::create([
+                    'user_id' => $parentComment->user_id,
+                    'actor_name' => $authorName,
+                    'type' => 'comment_reply',
+                    'post_id' => $post->id,
+                    'comment_id' => $newComment->id,
+                    'message' => 'đã trả lời bình luận của bạn: "' . \Illuminate\Support\Str::limit($newComment->content, 70) . '"',
+                ]);
+            }
+        }
 
         return redirect()->back()->with('success', 'Bình luận của bạn đã được đăng tải thành công!');
     }
@@ -199,6 +277,15 @@ class BlogController extends Controller
 
         session()->put('liked_posts', $likedPosts);
 
+        if (\Illuminate\Support\Facades\Auth::check()) {
+            $uid = \Illuminate\Support\Facades\Auth::id();
+            if ($isLiked) {
+                \App\Models\PostLike::firstOrCreate(['user_id' => $uid, 'post_id' => $post->id]);
+            } else {
+                \App\Models\PostLike::where('user_id', $uid)->where('post_id', $post->id)->delete();
+            }
+        }
+
         return response()->json([
             'success'     => true,
             'is_liked'    => $isLiked,
@@ -213,41 +300,237 @@ class BlogController extends Controller
     {
         $comment = \App\Models\Comment::findOrFail($id);
         $likedComments = session()->get('liked_comments', []);
-        $isAdmin = auth()->check();
+        $isAdmin = auth()->check() && auth()->user()->isAdmin();
 
         if ($isAdmin) {
-            // Nếu là Tác giả/Admin đang đăng nhập thì toggle trạng thái likes_count của tác giả
-            $isLiked = $comment->likes_count > 0;
-            $comment->likes_count = $isLiked ? 0 : 1;
+            // Chỉ Admin mới bật/tắt trạng thái "Tác giả đã thích"
+            if ($comment->is_author_liked) {
+                $comment->is_author_liked = false;
+                $comment->likes_count = max(0, (int) $comment->likes_count - 1);
+                $userLiked = false;
+            } else {
+                $comment->is_author_liked = true;
+                $comment->likes_count = (int) $comment->likes_count + 1;
+                $userLiked = true;
+            }
             $comment->save();
-            $userLiked = $comment->likes_count > 0;
-            $authorLiked = $comment->likes_count > 0;
         } else {
-            // Độc giả thông thường
+            // Thành viên, Subadmin hoặc khách: chỉ tăng/giảm số lượt thích, không bật "Tác giả đã thích"
             if (in_array($comment->id, $likedComments)) {
-                $comment->decrement('likes_count');
-                if ($comment->likes_count < 0) {
-                    $comment->likes_count = 0;
-                    $comment->save();
-                }
+                $comment->likes_count = max(0, (int) $comment->likes_count - 1);
+                $comment->save();
                 $likedComments = array_values(array_diff($likedComments, [$comment->id]));
                 $userLiked = false;
             } else {
-                $comment->increment('likes_count');
+                $comment->likes_count = (int) $comment->likes_count + 1;
+                $comment->save();
                 $likedComments[] = $comment->id;
                 $userLiked = true;
             }
             session()->put('liked_comments', $likedComments);
-            $authorLiked = $comment->likes_count > 0;
+        }
+
+        // Gửi thông báo cho chủ bình luận khi có người thả tim
+        if ($userLiked && $comment->user_id && $comment->user_id !== auth()->id()) {
+            $actorName = auth()->check()
+                ? (auth()->user()->name . ($isAdmin ? ' (Tác giả)' : ''))
+                : 'Một độc giả';
+            \App\Models\UserNotification::create([
+                'user_id' => $comment->user_id,
+                'actor_name' => $actorName,
+                'type' => 'comment_like',
+                'post_id' => $comment->post_id,
+                'comment_id' => $comment->id,
+                'message' => 'đã thả tim bình luận của bạn: "' . \Illuminate\Support\Str::limit($comment->content, 60) . '"',
+            ]);
         }
 
         return response()->json([
             'success'      => true,
             'is_liked'     => $userLiked,
-            'likes_count'  => $comment->likes_count,
-            'author_liked' => $authorLiked,
+            'likes_count'  => (int) $comment->likes_count,
+            'author_liked' => (bool) $comment->is_author_liked,
             'is_admin'     => $isAdmin,
         ]);
+    }
+
+    /**
+     * Thành viên bấm vào thông báo cá nhân -> đánh dấu đã đọc và chuyển tới bình luận
+     */
+    public function readMemberNotification($id)
+    {
+        $notif = \App\Models\UserNotification::where('user_id', auth()->id())->findOrFail($id);
+        $notif->is_read = true;
+        $notif->save();
+
+        if ($notif->post_id) {
+            return redirect()->to(route('post.detail', $notif->post_id) . '#comment-item-' . ($notif->comment_id ?? ''));
+        }
+        return redirect()->route('home');
+    }
+
+    /**
+     * Đánh dấu đã đọc tất cả thông báo cá nhân
+     */
+    public function markMemberNotificationsRead()
+    {
+        \App\Models\UserNotification::where('user_id', auth()->id())
+            ->where('is_read', false)
+            ->update(['is_read' => true]);
+
+        return redirect()->back();
+    }
+
+    /**
+     * Lưu / Bỏ lưu bài viết (Bookmark) cho tài khoản đã đăng nhập
+     */
+    public function toggleBookmark($id)
+    {
+        $post = Post::findOrFail($id);
+        $userId = auth()->id();
+
+        $existing = \App\Models\Bookmark::where('user_id', $userId)->where('post_id', $post->id)->first();
+        if ($existing) {
+            $existing->delete();
+            $isSaved = false;
+            $msg = 'Đã bỏ lưu bài viết.';
+        } else {
+            \App\Models\Bookmark::create([
+                'user_id' => $userId,
+                'post_id' => $post->id,
+            ]);
+            $isSaved = true;
+            $msg = 'Đã lưu bài viết vào danh sách của bạn!';
+        }
+
+        if (request()->expectsJson() || request()->ajax()) {
+            return response()->json([
+                'success' => true,
+                'is_saved' => $isSaved,
+                'message' => $msg,
+            ]);
+        }
+
+        return redirect()->back()->with('success', $msg);
+    }
+
+    /**
+     * Trang danh sách bài viết đã lưu của thành viên
+     */
+    public function savedPosts()
+    {
+        $bookmarks = \App\Models\Bookmark::with(['post.categoryItem'])
+            ->where('user_id', auth()->id())
+            ->orderBy('id', 'desc')
+            ->paginate(30);
+
+        return view('pages.saved-posts', compact('bookmarks'));
+    }
+
+    /**
+     * Thành viên tự xóa bình luận của chính mình
+     */
+    public function destroyMyComment($id)
+    {
+        $comment = \App\Models\Comment::findOrFail($id);
+        $user = auth()->user();
+
+        if (!$user || ($comment->user_id !== $user->id && !$user->canAccessAdmin())) {
+            if (request()->expectsJson() || request()->ajax()) {
+                return response()->json(['success' => false, 'message' => 'Bạn không có quyền xóa bình luận này!'], 403);
+            }
+            return redirect()->back()->with('error', 'Bạn không có quyền xóa bình luận này!');
+        }
+
+        // Xóa các câu trả lời con nếu đây là bình luận gốc
+        $childIds = \App\Models\Comment::where('parent_id', $comment->id)->pluck('id')->toArray();
+        if (!empty($childIds)) {
+            \App\Models\UserNotification::whereIn('comment_id', $childIds)->delete();
+            \App\Models\Comment::whereIn('id', $childIds)->delete();
+        }
+        \App\Models\UserNotification::where('comment_id', $comment->id)->delete();
+        $comment->delete();
+
+        if (request()->expectsJson() || request()->ajax()) {
+            return response()->json(['success' => true, 'message' => 'Đã xóa bình luận của bạn.']);
+        }
+
+        return redirect()->back()->with('success', 'Đã xóa bình luận của bạn.');
+    }
+
+    /**
+     * Thành viên chỉnh sửa bình luận của chính mình
+     */
+    public function updateMyComment(Request $request, $id)
+    {
+        $request->validate([
+            'content' => 'required|string|max:1000',
+        ], [
+            'content.required' => 'Nội dung bình luận không được để trống.',
+        ]);
+
+        $comment = \App\Models\Comment::findOrFail($id);
+        $user = auth()->user();
+
+        if (!$user || $comment->user_id !== $user->id) {
+            return redirect()->back()->with('error', 'Bạn không có quyền chỉnh sửa bình luận này!');
+        }
+
+        $rawContent = trim($request->input('content'));
+        $lowerContent = mb_strtolower($rawContent, 'UTF-8');
+        $bannedWords = ['địt', 'đụ', 'lồn', 'cặc', 'buồi', 'đéo', 'vãi lồn', 'clmm', 'đmm', 'ngu lol', 'fuck', 'shit', 'bitch', 'cờ bạc', 'cá độ', 'nhà cái', 'lô đề', 'tài xỉu', 'sex', 'xxx'];
+        foreach ($bannedWords as $bad) {
+            if (str_contains($lowerContent, $bad)) {
+                return redirect()->back()->with('error', 'Bình luận chứa từ ngữ không phù hợp với tiêu chuẩn cộng đồng.');
+            }
+        }
+
+        $comment->content = $rawContent;
+        $comment->save();
+
+        return redirect()->back()->with('success', 'Đã cập nhật bình luận của bạn!');
+    }
+
+    /**
+     * Thành viên báo cáo bình luận vi phạm lên Admin/Subadmin
+     */
+    public function reportComment(Request $request, $id)
+    {
+        $comment = \App\Models\Comment::findOrFail($id);
+        $user = auth()->user();
+        $reason = trim((string) $request->input('reason', 'Nội dung không phù hợp / Spam'));
+
+        $comment->is_reported = true;
+        $comment->report_reason = $reason;
+        $comment->reports_count = (int) ($comment->reports_count ?? 0) + 1;
+        $comment->save();
+
+        $moderators = \App\Models\User::whereIn('role', ['admin', 'subadmin'])->get();
+        foreach ($moderators as $mod) {
+            \App\Models\UserNotification::create([
+                'user_id' => $mod->id,
+                'actor_name' => $user ? $user->name : 'Thành viên',
+                'type' => 'comment_report',
+                'post_id' => $comment->post_id,
+                'comment_id' => $comment->id,
+                'message' => 'đã báo cáo bình luận của "' . $comment->author_name . '" (' . $reason . ')',
+            ]);
+        }
+
+        return redirect()->back()->with('success', 'Đã gửi báo cáo vi phạm đến Ban quản trị xem xét!');
+    }
+
+    /**
+     * Danh sách bài viết đã thích của thành viên
+     */
+    public function likedPosts()
+    {
+        $likes = \App\Models\PostLike::with(['post.categoryItem'])
+            ->where('user_id', auth()->id())
+            ->orderBy('id', 'desc')
+            ->paginate(30);
+
+        return view('pages.liked-posts', compact('likes'));
     }
 
     /**

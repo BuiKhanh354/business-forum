@@ -10,16 +10,16 @@
 @section('content')
 <main class="main-content-scroll">
     <!-- BREADCRUMB -->
-    <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.25rem;">
-        <a href="{{ route('home') }}" style="color: var(--text-muted); text-decoration: none;">Trang chủ</a>
+    <div class="app-s-85">
+        <a class="app-s-86" href="{{ route('home') }}">Trang chủ</a>
         <span>/</span>
-        <span style="color: var(--text-title); font-weight: 600;">Về tôi (Founder Admin)</span>
+        <span class="app-s-87">Về tôi (Founder Admin)</span>
     </div>
 
     <!-- ====================================================================
          LAYOUT ADMIN-CONNECT-GRID: 1 BÊN HÌNH ADMIN - 1 BÊN THÔNG TIN & FORM KẾT NỐI
          ==================================================================== -->
-    <section class="admin-connect-hero-card" id="ve-toi-admin" style="margin-bottom: 2rem;">
+    <section class="admin-connect-hero-card app-s-88" id="ve-toi-admin">
         <div class="admin-connect-grid">
 
             <!-- CỘT TRÁI: HÌNH ẢNH & THÔNG TIN HỒ SƠ ADMIN KHÁNH (ĐỒNG BỘ TỪ DATABASE) -->
@@ -28,13 +28,13 @@
                     <img src="{{ $founder->avatar_url ?? asset('assets/images/admin-khanh.jpg') }}" alt="{{ $founder->name ?? 'Admin Khánh' }} - {{ $founder->role_title ?? 'Founder KẾT NỐI' }}" class="admin-portrait-img" id="adminPortraitImgAbout" onerror="this.onerror=null; this.src='{{ asset('assets/images/admin-khanh.jpg') }}';">                </div>
 
                 <span class="admin-role-badge">
-                    <i class="fa-solid fa-crown" style="font-size: 0.7rem;"></i> {{ strtoupper($founder->role_title ?? 'FOUNDER & QUẢN TRỊ VIÊN') }}
+                    <i class="fa-solid fa-crown app-s-89"></i> {{ strtoupper($founder->role_title ?? 'FOUNDER & QUẢN TRỊ VIÊN') }}
                 </span>
                 <h2 class="admin-name-title">{{ $founder->name ?? 'Admin Khánh' }}</h2>
                 <div class="admin-title-sub">{{ $founder->role_title ?? 'Founder & Managing Director' }}</div>
 
                 <div class="admin-quote-box">
-                    <i class="fa-solid fa-quote-left" style="font-size: 0.7rem; color: var(--gold-accent); margin-right: 0.25rem;"></i>
+                    <i class="fa-solid fa-quote-left app-s-90"></i>
                     {{ $founder->bio ?? 'Kinh tế không chỉ là những con số, mà là hành trình cộng hưởng tri thức và tạo dựng giá trị thực cho cộng đồng lãnh đạo.' }}
                 </div>
 
@@ -69,8 +69,8 @@
                             $cleanHost = preg_replace('/^www\./', '', strtolower($sHost));
                             $faviconUrl = "https://www.google.com/s2/favicons?domain=" . ($cleanHost ?: 'example.com') . "&sz=64";
                         @endphp
-                        <a href="{{ $sUrl }}" target="_blank" rel="noopener noreferrer" class="admin-social-pill" title="{{ $cleanHost ?: $sUrl }}" style="display: inline-flex; align-items: center; justify-content: center; padding: 6px;">
-                            <img src="{{ $faviconUrl }}" alt="{{ $cleanHost }}" style="width: 16px; height: 16px; object-fit: contain;" onerror="this.src='https://www.google.com/s2/favicons?domain=example.com&sz=64'">
+                        <a href="{{ $sUrl }}" target="_blank" rel="noopener noreferrer" class="admin-social-pill app-s-91" title="{{ $cleanHost ?: $sUrl }}">
+                            <img class="app-s-92" src="{{ $faviconUrl }}" alt="{{ $cleanHost }}" onerror="this.src='https://www.google.com/s2/favicons?domain=example.com&sz=64'">
                         </a>
                     @endforeach
                 </div>
@@ -89,7 +89,7 @@
                 </div>
 
                 <!-- Kênh kết nối văn phòng tiếp đối tác -->
-                <div class="admin-direct-channels-row" style="grid-template-columns: 1fr;">
+                <div class="admin-direct-channels-row app-s-93">
                     <div class="admin-channel-badge">
                         <i class="fa-solid fa-location-dot"></i>
                         <div>
@@ -102,20 +102,20 @@
                 <!-- Khung nhắn tin trực tiếp nhanh cho Admin -->
                 <div class="admin-quick-message-box">
                     <div class="admin-quick-message-title">
-                        <i class="fa-solid fa-paper-plane" style="color: var(--executive-blue);"></i>
+                        <i class="fa-solid fa-paper-plane app-s-94"></i>
                         <span>Gửi tin nhắn / Thư ngỏ riêng cho Founder Admin</span>
                     </div>
 
                     @if(session('success_quick_message'))
-                        <div style="background-color: #dcfce7; border: 1px solid #86efac; color: #166534; padding: 0.75rem 1rem; border-radius: 6px; margin-bottom: 1rem; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
-                            <i class="fa-solid fa-circle-check" style="color: #16a34a; font-size: 1.1rem; flex-shrink: 0;"></i>
+                        <div class="app-s-95">
+                            <i class="fa-solid fa-circle-check app-s-96"></i>
                             <span>{{ session('success_quick_message') }}</span>
                         </div>
                     @endif
 
                     @if($errors->any())
-                        <div style="background-color: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 0.75rem 1rem; border-radius: 6px; margin-bottom: 1rem; font-size: 0.82rem;">
-                            <ul style="margin: 0; padding-left: 1.15rem;">
+                        <div class="app-s-97">
+                            <ul class="app-s-98">
                                 @foreach($errors->all() as $error)
                                     <li>{{ $error }}</li>
                                 @endforeach
@@ -147,29 +147,29 @@
     </section>
 
     <!-- KHU VỰC TRIẾT LÝ HOẠT ĐỘNG & BÀI VIẾT NỔI BẬT CỦA TÁC GIẢ -->
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
-        <div class="widget-card" style="padding: 1.75rem;">
-            <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-title); margin-bottom: 0.85rem; display: flex; align-items: center; gap: 0.5rem;">
-                <i class="fa-solid fa-compass" style="color: var(--executive-blue);"></i>
+    <div class="app-s-99">
+        <div class="widget-card app-s-100">
+            <h3 class="app-s-101">
+                <i class="fa-solid fa-compass app-s-94"></i>
                 Tầm nhìn & Sứ mệnh KẾT NỐI
             </h3>
-            <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.65; margin-bottom: 1rem;">
+            <p class="app-s-102">
                 Xây dựng diễn đàn tri thức tinh gọn, chất lượng cao dành riêng cho các nhà lãnh đạo và doanh nhân Việt Nam. Từng bài viết đều được chọn lọc kỹ càng, gắn liền với thực tiễn thị trường và chiến lược thực chiến.
             </p>
-            <a href="{{ route('home') }}" class="btn-median-read" style="display: inline-flex; align-items: center; gap: 0.45rem;">
+            <a href="{{ route('home') }}" class="btn-median-read app-s-103">
                 Khám phá kho bài viết <i class="fa-solid fa-arrow-right"></i>
             </a>
         </div>
 
-        <div class="widget-card" style="padding: 1.75rem;">
-            <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-title); margin-bottom: 0.85rem; display: flex; align-items: center; gap: 0.5rem;">
-                <i class="fa-solid fa-handshake-angle" style="color: var(--gold-accent);"></i>
+        <div class="widget-card app-s-100">
+            <h3 class="app-s-101">
+                <i class="fa-solid fa-handshake-angle app-s-104"></i>
                 Hợp tác & Đồng hành
             </h3>
-            <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.65; margin-bottom: 1rem;">
+            <p class="app-s-102">
                 Chúng tôi sẵn sàng phối hợp cùng các quỹ đầu tư, ngân hàng, định chế tài chính và các tổ chức đào tạo lãnh đạo để tổ chức hội thảo, nghiên cứu báo cáo chuyên đề và kết nối đầu tư.
             </p>
-            <a href="{{ route('contact') }}" class="btn-median-read" style="background: var(--bg-card); color: var(--executive-blue); border: 1px solid var(--executive-blue); display: inline-flex; align-items: center; gap: 0.45rem;">
+            <a href="{{ route('contact') }}" class="btn-median-read app-s-105">
                 Liên hệ hợp tác <i class="fa-solid fa-paper-plane"></i>
             </a>
         </div>

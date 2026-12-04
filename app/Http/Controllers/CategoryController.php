@@ -30,6 +30,24 @@ class CategoryController extends Controller
     }
 
     /**
+     * Chuẩn hóa tên danh mục (gộp khoảng trắng thừa) và kiểm tra trùng tên/slug
+     */
+    private function findDuplicateCategory(string $name, ?int $ignoreId = null): ?Category
+    {
+        $slug = Str::slug($name);
+
+        return Category::query()
+            ->when($ignoreId !== null, fn ($q) => $q->where('id', '!=', $ignoreId))
+            ->where(function ($q) use ($name, $slug) {
+                $q->whereRaw('LOWER(name) = ?', [mb_strtolower($name, 'UTF-8')]);
+                if (!empty($slug)) {
+                    $q->orWhere('slug', $slug);
+                }
+            })
+            ->first();
+    }
+
+    /**
      * Thêm danh mục mới vào database
      */
     public function store(Request $request)
@@ -40,17 +58,17 @@ class CategoryController extends Controller
             'description' => 'nullable|string|max:500',
         ]);
 
-        $name = trim($request->input('name'));
-        $slug = Str::slug($name);
+        $name = preg_replace('/\s+/', ' ', trim($request->input('name')));
 
-        if (empty($slug)) {
-            $slug = 'danh-muc-' . time();
+        if ($this->findDuplicateCategory($name)) {
+            $msg = 'Danh mục "' . $name . '" đã tồn tại, vui lòng nhập tên khác!';
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
+            return redirect()->back()->withInput()->with('error', $msg);
         }
 
-        $existing = Category::where('slug', $slug)->first();
-        if ($existing) {
-            $slug .= '-' . (Category::where('slug', 'LIKE', "{$slug}%")->count() + 1);
-        }
+        $slug = Str::slug($name) ?: ('danh-muc-' . time());
 
         $category = Category::create([
             'name' => $name,
@@ -83,18 +101,18 @@ class CategoryController extends Controller
             'description' => 'nullable|string|max:500',
         ]);
 
-        $name = trim($request->input('name'));
+        $name = preg_replace('/\s+/', ' ', trim($request->input('name')));
+
+        if ($this->findDuplicateCategory($name, (int) $id)) {
+            $msg = 'Danh mục "' . $name . '" đã tồn tại, vui lòng nhập tên khác!';
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
+            return redirect()->back()->withInput()->with('error', $msg);
+        }
 
         if ($name !== $category->name) {
-            $slug = Str::slug($name);
-            if (empty($slug)) {
-                $slug = 'danh-muc-' . time();
-            }
-            $existing = Category::where('slug', $slug)->where('id', '!=', $id)->first();
-            if ($existing) {
-                $slug .= '-' . (Category::where('slug', 'LIKE', "{$slug}%")->where('id', '!=', $id)->count() + 1);
-            }
-            $category->slug = $slug;
+            $category->slug = Str::slug($name) ?: ('danh-muc-' . time());
         }
 
         $category->name = $name;

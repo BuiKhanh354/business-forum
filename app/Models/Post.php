@@ -11,10 +11,13 @@ class Post extends Model
 
     protected $fillable = [
         'category_id',
+        'user_id',
         'title',
+        'title_font',
         'slug',
         'category',
         'excerpt',
+        'excerpt_font',
         'content',
         'cover_image',
         'gallery_images',
@@ -25,16 +28,108 @@ class Post extends Model
         'views_count',
         'likes_count',
         'is_featured',
+        'is_pinned',
         'is_published',
     ];
 
     protected $casts = [
         'gallery_images' => 'array',
         'is_featured' => 'boolean',
+        'is_pinned' => 'boolean',
         'is_published' => 'boolean',
         'views_count' => 'integer',
         'likes_count' => 'integer',
     ];
+
+    /**
+     * Làm sạch HTML từ CKEditor (chống XSS, giữ lại font/màu/cỡ chữ)
+     */
+    public static function sanitizeRichHtml(?string $html): string
+    {
+        $raw = (string) ($html ?? '');
+        $safe = preg_replace('/<(script|iframe|object|embed|style)\b[^>]*>.*?<\/\1>/is', '', $raw);
+        $safe = preg_replace('/\son\w+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', (string) $safe);
+        return trim((string) $safe);
+    }
+
+    /**
+     * Làm sạch HTML dạng inline (gỡ thẻ <p> bao ngoài của CKEditor cho Tiêu đề / Tóm tắt)
+     */
+    public static function sanitizeInlineHtml(?string $html): string
+    {
+        $safe = self::sanitizeRichHtml($html);
+        $unwrapped = preg_replace('/^<p\b[^>]*>(.*)<\/p>$/is', '$1', $safe);
+        return trim((string) $unwrapped);
+    }
+
+    /**
+     * Chuyển HTML về text thuần để tạo slug, thẻ <title>, thuộc tính alt=""
+     */
+    public static function plainText(?string $html): string
+    {
+        return trim(html_entity_decode(strip_tags((string) ($html ?? '')), ENT_QUOTES, 'UTF-8'));
+    }
+
+    /**
+     * Danh sách font dùng chung cho Tiêu đề, Tóm tắt và CKEditor
+     */
+    public static function availableFonts(): array
+    {
+        return [
+            'Inter, sans-serif',
+            'Be Vietnam Pro, sans-serif',
+            'Roboto, sans-serif',
+            'Open Sans, sans-serif',
+            'Montserrat, sans-serif',
+            'Plus Jakarta Sans, sans-serif',
+            'Nunito, sans-serif',
+            'Quicksand, sans-serif',
+            'Lexend, sans-serif',
+            'Work Sans, sans-serif',
+            'Source Sans 3, sans-serif',
+            'Poppins, sans-serif',
+            'Lato, sans-serif',
+            'Raleway, sans-serif',
+            'Mulish, sans-serif',
+            'Barlow, sans-serif',
+            'DM Sans, sans-serif',
+            'Merriweather, serif',
+            'Lora, serif',
+            'Playfair Display, serif',
+            'EB Garamond, serif',
+            'Cormorant Garamond, serif',
+            'Noto Serif, serif',
+            'Source Serif 4, serif',
+            'Crimson Pro, serif',
+            'Oswald, sans-serif',
+            'Anton, sans-serif',
+            'Dancing Script, cursive',
+            'Pacifico, cursive',
+            'Lobster, cursive',
+            'Times New Roman, Times, serif',
+            'Georgia, serif',
+            'Arial, Helvetica, sans-serif',
+            'Tahoma, Geneva, sans-serif',
+            'Verdana, Geneva, sans-serif',
+            'Trebuchet MS, sans-serif',
+            'Courier New, Courier, monospace',
+            'Calibri, Carlito, sans-serif',
+            'Cambria, Caladea, serif',
+            'Candara, sans-serif',
+            'Consolas, monospace',
+            'Constantia, serif',
+            'Corbel, sans-serif',
+            'Segoe UI, sans-serif',
+            'Arial Black, sans-serif',
+            'Book Antiqua, Palatino Linotype, serif',
+            'Century Gothic, sans-serif',
+            'Comic Sans MS, cursive',
+            'Garamond, EB Garamond, serif',
+            'Impact, Charcoal, sans-serif',
+            'Lucida Sans Unicode, sans-serif',
+            'Palatino Linotype, Book Antiqua, serif',
+        ];
+    }
 
     /**
      * Lấy toàn bộ danh sách ảnh của bài viết (Tối đa 5 ảnh)
@@ -56,6 +151,14 @@ class Post extends Model
     public function categoryItem()
     {
         return $this->belongsTo(Category::class, 'category_id');
+    }
+
+    /**
+     * Tác giả tạo bài viết
+     */
+    public function author()
+    {
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     /**

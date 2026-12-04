@@ -291,6 +291,13 @@ document.addEventListener('DOMContentLoaded', function () {
         const chevron = document.getElementById('feedSortChevron');
         if (chevron) chevron.style.transform = '';
 
+        // Chuyển hướng sắp xếp từ server để hoạt động chính xác với phân trang
+        const url = new URL(window.location.href);
+        url.searchParams.set('sort', sortType);
+        url.searchParams.delete('page');
+        window.location.href = url.toString();
+        return;
+
         // Thực hiện sắp xếp DOM bài viết
         const cards = Array.from(postsList.querySelectorAll('.post-card'));
         cards.sort(function (a, b) {
@@ -535,6 +542,10 @@ document.addEventListener('DOMContentLoaded', function () {
           item.style.display = item.classList.contains('notif-item-proposal') ? 'flex' : 'none';
         } else if (filter === 'comment') {
           item.style.display = item.classList.contains('notif-item-comment') ? 'flex' : 'none';
+        } else if (filter === 'report') {
+          item.style.display = item.classList.contains('notif-item-report') ? 'flex' : 'none';
+        } else if (filter === 'support') {
+          item.style.display = item.classList.contains('notif-item-support') ? 'flex' : 'none';
         }
       });
     });

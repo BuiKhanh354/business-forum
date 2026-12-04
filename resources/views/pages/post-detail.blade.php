@@ -1,35 +1,35 @@
 @extends('layouts.app')
 
-@section('title', ($post->title ?? 'Chi tiết bài viết') . ' - KẾT NỐI Business Community')
+@section('title', (\App\Models\Post::plainText($post->title ?? '') ?: 'Chi tiết bài viết') . ' - KẾT NỐI Business Community')
 @section('breadcrumb', 'WORKSPACE / BÀI VIẾT / CHI TIẾT')
 
 @section('content')
 <main class="main-content-scroll">
-  <div style="margin-bottom: 1.25rem;">
-    <a href="{{ route('home') }}" style="font-size: 0.86rem; color: var(--primary-blue); font-weight: 700; display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none;">
-      <i class="fa-solid fa-arrow-left"></i> Quay lại Blog
+  <div class="pd-s-1">
+    <a class="pd-s-2" href="{{ route('home') }}">
+      <i class="fa-solid fa-arrow-left"></i> Quay lại Trang chủ
     </a>
   </div>
 
   @if(session('success'))
-    <div style="background-color: #dcfce7; border: 1px solid #86efac; color: #166534; padding: 0.85rem 1.25rem; border-radius: 8px; margin-bottom: 1.25rem; font-size: 0.88rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+    <div class="pd-s-3">
       <i class="fa-solid fa-circle-check"></i> {{ session('success') }}
     </div>
   @endif
 
   @if(!$post)
-    <div style="text-align: center; padding: 4rem 1rem; background: var(--bg-card); border-radius: 8px;">
-      <h3 style="color: var(--text-title); font-weight: 800;">Bài viết không tồn tại</h3>
-      <p style="color: var(--text-muted); font-size: 0.9rem;">Bài viết này có thể đã bị xóa hoặc tạm ẩn.</p>
-      <a href="{{ route('home') }}" class="btn-median-read" style="display: inline-block; margin-top: 1rem;">Quay lại trang chủ</a>
+    <div class="pd-s-4">
+      <h3 class="pd-s-5">Bài viết không tồn tại</h3>
+      <p class="pd-s-6">Bài viết này có thể đã bị xóa hoặc tạm ẩn.</p>
+      <a href="{{ route('home') }}" class="btn-median-read pd-s-7">Quay lại trang chủ</a>
     </div>
   @else
   <div class="forum-body-grid">
 
     <!-- CỘT CHI TIẾT BÀI ĐĂNG (ĐỒNG BỘ 100% DATABASE) -->
-    <article class="post-card" style="padding: 2rem;">
+    <article class="post-card pd-s-8">
       <div class="post-header-author">
-        <div class="author-circle-avatar" style="overflow: hidden; border: 2px solid var(--gold-accent); flex-shrink: 0;">
+        <div class="author-circle-avatar pd-s-9">
           <img src="{{ $authorUser?->avatar_url ?? $currentUser?->avatar_url ?? asset('assets/images/admin-khanh.jpg') }}" alt="{{ $authorUser?->name ?? $currentUser?->name ?? 'Admin' }}" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.onerror=null; this.src='{{ asset('assets/images/admin-khanh.jpg') }}';">
         </div>
         <div class="author-meta-info">
@@ -42,15 +42,15 @@
         </div>
       </div>
 
-      <h1 class="post-main-title" style="font-size: 1.6rem; margin-bottom: 0.75rem; line-height: 1.35;">
-        {{ $post->title }}
+      <h1 class="post-main-title pd-s-10">
+        {!! \App\Models\Post::sanitizeInlineHtml($post->title) !!}
       </h1>
 
       @php
         $pCatName = $post->categoryItem?->name ?? $post->category ?? 'Chiến lược kinh doanh';
         $pCatColor = $post->categoryItem?->color ?? '#2563eb';
       @endphp
-      <div style="margin-bottom: 1.25rem;">
+      <div class="pd-s-1">
         <span class="post-category-badge" style="background-color: rgba(37, 99, 235, 0.08); color: {{ $pCatColor }}; border: 1px solid {{ $pCatColor }}33;">
           {{ mb_strtoupper($pCatName, 'UTF-8') }}
         </span>
@@ -63,57 +63,57 @@
 
       <!-- Khung ảnh bài viết (Hỗ trợ 1 đến 5 ảnh đa dạng) -->
       @if($imgCount <= 1)
-        <div class="post-image-placeholder" style="height: 420px; margin-bottom: 1.5rem; border-radius: 6px; overflow: hidden; position: relative; cursor: pointer;" onclick="openLightbox('{{ asset($pImages[0] ?? 'assets/images/post-tech-ai.jpg') }}')">
+        <div class="post-image-placeholder pd-s-11" onclick="openLightbox('{{ asset($pImages[0] ?? 'assets/images/post-tech-ai.jpg') }}')">
           <img src="{{ asset($pImages[0] ?? 'assets/images/post-tech-ai.jpg') }}" alt="{{ $post->title }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 6px;">
-          <span class="img-tag" style="position: absolute; top: 12px; left: 12px; background: rgba(15, 23, 42, 0.85); color: #ffffff; padding: 0.35rem 0.75rem; border-radius: 4px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.5px;">ẢNH BÀI VIẾT DOANH NGHIỆP</span>
+          <span class="img-tag pd-s-12">ẢNH BÀI VIẾT DOANH NGHIỆP</span>
         </div>
       @elseif($imgCount == 2)
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; height: 400px; border-radius: 6px; overflow: hidden; margin-bottom: 1.5rem; position: relative;">
+        <div class="pd-s-13">
           @foreach($pImages as $pImg)
-            <div style="height: 100%; overflow: hidden; cursor: pointer;" onclick="openLightbox('{{ asset($pImg) }}')">
+            <div class="pd-s-14" onclick="openLightbox('{{ asset($pImg) }}')">
               <img src="{{ asset($pImg) }}" alt="{{ $post->title }}" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease;">
             </div>
           @endforeach
-          <span style="position: absolute; top: 12px; right: 12px; background: rgba(15, 23, 42, 0.85); color: #fff; padding: 0.3rem 0.7rem; border-radius: 4px; font-size: 0.75rem; font-weight: 700;">
+          <span class="pd-s-15">
             <i class="fa-regular fa-images"></i> 2 ảnh (Bấm để xem lớn)
           </span>
         </div>
       @elseif($imgCount == 3)
-        <div style="display: grid; grid-template-columns: 3fr 2fr; gap: 8px; height: 420px; border-radius: 6px; overflow: hidden; margin-bottom: 1.5rem; position: relative;">
-          <div style="height: 100%; overflow: hidden; cursor: pointer;" onclick="openLightbox('{{ asset($pImages[0]) }}')">
+        <div class="pd-s-16">
+          <div class="pd-s-14" onclick="openLightbox('{{ asset($pImages[0]) }}')">
             <img src="{{ asset($pImages[0]) }}" alt="{{ $post->title }}" style="width: 100%; height: 100%; object-fit: cover;">
           </div>
-          <div style="display: grid; grid-template-rows: 1fr 1fr; gap: 8px; height: 100%;">
-            <div style="overflow: hidden; cursor: pointer;" onclick="openLightbox('{{ asset($pImages[1]) }}')"><img src="{{ asset($pImages[1]) }}" alt="{{ $post->title }}" style="width: 100%; height: 100%; object-fit: cover;"></div>
-            <div style="overflow: hidden; cursor: pointer;" onclick="openLightbox('{{ asset($pImages[2]) }}')"><img src="{{ asset($pImages[2]) }}" alt="{{ $post->title }}" style="width: 100%; height: 100%; object-fit: cover;"></div>
+          <div class="pd-s-17">
+            <div class="pd-s-18" onclick="openLightbox('{{ asset($pImages[1]) }}')"><img src="{{ asset($pImages[1]) }}" alt="{{ $post->title }}" style="width: 100%; height: 100%; object-fit: cover;"></div>
+            <div class="pd-s-18" onclick="openLightbox('{{ asset($pImages[2]) }}')"><img src="{{ asset($pImages[2]) }}" alt="{{ $post->title }}" style="width: 100%; height: 100%; object-fit: cover;"></div>
           </div>
-          <span style="position: absolute; top: 12px; right: 12px; background: rgba(15, 23, 42, 0.85); color: #fff; padding: 0.3rem 0.7rem; border-radius: 4px; font-size: 0.75rem; font-weight: 700;">
+          <span class="pd-s-15">
             <i class="fa-regular fa-images"></i> 3 ảnh (Bấm để xem lớn)
           </span>
         </div>
       @elseif($imgCount == 4)
-        <div style="display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 8px; height: 420px; border-radius: 6px; overflow: hidden; margin-bottom: 1.5rem; position: relative;">
+        <div class="pd-s-19">
           @foreach($pImages as $pImg)
-            <div style="overflow: hidden; height: 100%; cursor: pointer;" onclick="openLightbox('{{ asset($pImg) }}')">
+            <div class="pd-s-20" onclick="openLightbox('{{ asset($pImg) }}')">
               <img src="{{ asset($pImg) }}" alt="{{ $post->title }}" style="width: 100%; height: 100%; object-fit: cover;">
             </div>
           @endforeach
-          <span style="position: absolute; top: 12px; right: 12px; background: rgba(15, 23, 42, 0.85); color: #fff; padding: 0.3rem 0.7rem; border-radius: 4px; font-size: 0.75rem; font-weight: 700;">
+          <span class="pd-s-15">
             <i class="fa-regular fa-images"></i> 4 ảnh (Bấm để xem lớn)
           </span>
         </div>
       @else
-        <div style="display: flex; flex-direction: column; gap: 8px; height: 440px; border-radius: 6px; overflow: hidden; margin-bottom: 1.5rem; position: relative;">
-          <div style="display: flex; gap: 8px; height: 55%;">
-            <div style="flex: 1; overflow: hidden; cursor: pointer;" onclick="openLightbox('{{ asset($pImages[0]) }}')"><img src="{{ asset($pImages[0]) }}" alt="{{ $post->title }}" style="width: 100%; height: 100%; object-fit: cover;"></div>
-            <div style="flex: 1; overflow: hidden; cursor: pointer;" onclick="openLightbox('{{ asset($pImages[1]) }}')"><img src="{{ asset($pImages[1]) }}" alt="{{ $post->title }}" style="width: 100%; height: 100%; object-fit: cover;"></div>
+        <div class="pd-s-21">
+          <div class="pd-s-22">
+            <div class="pd-s-23" onclick="openLightbox('{{ asset($pImages[0]) }}')"><img src="{{ asset($pImages[0]) }}" alt="{{ $post->title }}" style="width: 100%; height: 100%; object-fit: cover;"></div>
+            <div class="pd-s-23" onclick="openLightbox('{{ asset($pImages[1]) }}')"><img src="{{ asset($pImages[1]) }}" alt="{{ $post->title }}" style="width: 100%; height: 100%; object-fit: cover;"></div>
           </div>
-          <div style="display: flex; gap: 8px; height: 45%;">
-            <div style="flex: 1; overflow: hidden; cursor: pointer;" onclick="openLightbox('{{ asset($pImages[2]) }}')"><img src="{{ asset($pImages[2]) }}" alt="{{ $post->title }}" style="width: 100%; height: 100%; object-fit: cover;"></div>
-            <div style="flex: 1; overflow: hidden; cursor: pointer;" onclick="openLightbox('{{ asset($pImages[3]) }}')"><img src="{{ asset($pImages[3]) }}" alt="{{ $post->title }}" style="width: 100%; height: 100%; object-fit: cover;"></div>
-            <div style="flex: 1; overflow: hidden; cursor: pointer;" onclick="openLightbox('{{ asset($pImages[4]) }}')"><img src="{{ asset($pImages[4]) }}" alt="{{ $post->title }}" style="width: 100%; height: 100%; object-fit: cover;"></div>
+          <div class="pd-s-24">
+            <div class="pd-s-23" onclick="openLightbox('{{ asset($pImages[2]) }}')"><img src="{{ asset($pImages[2]) }}" alt="{{ $post->title }}" style="width: 100%; height: 100%; object-fit: cover;"></div>
+            <div class="pd-s-23" onclick="openLightbox('{{ asset($pImages[3]) }}')"><img src="{{ asset($pImages[3]) }}" alt="{{ $post->title }}" style="width: 100%; height: 100%; object-fit: cover;"></div>
+            <div class="pd-s-23" onclick="openLightbox('{{ asset($pImages[4]) }}')"><img src="{{ asset($pImages[4]) }}" alt="{{ $post->title }}" style="width: 100%; height: 100%; object-fit: cover;"></div>
           </div>
-          <span style="position: absolute; top: 12px; right: 12px; background: rgba(15, 23, 42, 0.85); color: #fff; padding: 0.3rem 0.7rem; border-radius: 4px; font-size: 0.75rem; font-weight: 700;">
+          <span class="pd-s-15">
             <i class="fa-regular fa-images"></i> 5 ảnh (Bấm để xem lớn)
           </span>
         </div>
@@ -121,16 +121,25 @@
 
       <!-- Nội dung tóm tắt & chi tiết từ Database -->
       @if($post->excerpt)
-      <div style="font-size: 1.05rem; font-weight: 600; color: var(--text-title); line-height: 1.7; margin-bottom: 1.5rem; padding: 1rem 1.25rem; background: var(--bg-subtle, #f8fafc); border-left: 4px solid var(--executive-blue); border-radius: 0 6px 6px 0;">
+      <div class="pd-s-25">
         {{ $post->excerpt }}
       </div>
       @endif
 
-      <div style="font-size: 0.96rem; line-height: 1.85; color: var(--text-body); margin-bottom: 2rem;">
-        {!! nl2br(e($post->content ?: $post->excerpt)) !!}
+      <div class="post-rich-content pd-s-26">
+        @php
+          $rawContent = $post->content ?: $post->excerpt;
+          $hasHtml = $rawContent !== strip_tags($rawContent);
+          $safeHtml = preg_replace('/<(script|iframe|object|embed|style)\b[^>]*>.*?<\/\1>/is', '', $rawContent);
+          $safeHtml = preg_replace('/\son\w+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $safeHtml);
+        @endphp
+        @if($hasHtml)
+          {!! $safeHtml !!}
+        @else
+          {!! nl2br(e($rawContent)) !!}
+        @endif
       </div>
-
-      <!-- THẺ LINK BÀI BÁO ĐÍNH KÈM THAM KHẢO (CHỈ HIỂN THỊ KHI CÓ LINK THỰC TẾ TRONG DATABASE) -->
+<!-- THẺ LINK BÀI BÁO ĐÍNH KÈM THAM KHẢO (CHỈ HIỂN THỊ KHI CÓ LINK THỰC TẾ TRONG DATABASE) -->
       @if(!empty($post->external_link))
       @php
         $rawLink = trim($post->external_link);
@@ -140,12 +149,12 @@
         $favUrl = "https://www.google.com/s2/favicons?domain=" . ($cleanDomain ?: 'example.com') . "&sz=64";
         $linkTitle = !empty($post->external_link_title) ? $post->external_link_title : ($cleanDomain ?: 'Xem liên kết');
       @endphp
-      <div style="margin: 2rem 0;">
-        <div style="font-size: 0.8rem; font-weight: 800; color: var(--executive-blue); margin-bottom: 0.65rem; text-transform: uppercase; letter-spacing: 0.5px;">
+      <div class="pd-s-27">
+        <div class="pd-s-28">
           <i class="fa-solid fa-link"></i> TÀI LIỆU & BÀI BÁO THAM KHẢO ĐÍNH KÈM:
         </div>
         <div class="attached-preview-box">
-          <a href="{{ $fullUrl }}" target="_blank" rel="noopener noreferrer" class="preview-thumb-img-wrap" style="display: block; text-decoration: none;" title="{{ $linkTitle }}">
+          <a href="{{ $fullUrl }}" target="_blank" rel="noopener noreferrer" class="preview-thumb-img-wrap pd-s-29" title="{{ $linkTitle }}">
             @php
               $extArticleImg = $post->external_link_image ?: ($post->external_article_image ?: '');
               $extImgSrc = !empty($extArticleImg) ? (\Illuminate\Support\Str::startsWith($extArticleImg, ['http://', 'https://']) ? $extArticleImg : asset($extArticleImg)) : '';
@@ -165,18 +174,18 @@
           </a>
           <div class="preview-text-col">
             <!-- TIÊU ĐỀ DUY NHẤT: TÊN ĐÃ ĐẶT KÈM ICON TAB WEB ĐÓ (KHÔNG HIỆN LINK THÔ) -->
-            <a href="{{ $fullUrl }}" target="_blank" rel="noopener noreferrer" class="preview-title-row" style="text-decoration: none; display: flex; align-items: center; gap: 0.65rem; margin-bottom: 0.5rem;" title="{{ $linkTitle }}">
-              <span class="preview-tab-icon-box" style="width: 28px; height: 28px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.06); padding: 3px;">
-                <img src="{{ $favUrl }}" alt="Tab Icon" style="width: 18px; height: 18px; object-fit: contain; border-radius: 2px;" onerror="this.src='https://www.google.com/s2/favicons?domain=example.com&sz=64'">
+            <a href="{{ $fullUrl }}" target="_blank" rel="noopener noreferrer" class="preview-title-row pd-s-30" title="{{ $linkTitle }}">
+              <span class="preview-tab-icon-box pd-s-31">
+                <img class="pd-s-32" src="{{ $favUrl }}" alt="Tab Icon" onerror="this.src='https://www.google.com/s2/favicons?domain=example.com&sz=64'">
               </span>
-              <span class="preview-title-text" style="font-size: 1.05rem; font-weight: 800; color: var(--text-title); line-height: 1.35;">
+              <span class="preview-title-text pd-s-33">
                 {{ $linkTitle }}
               </span>
             </a>
             <div class="preview-desc-row">
               Tài liệu và bài báo tham khảo bên ngoài đính kèm cùng bài viết. Nhấn để đọc bài gốc.
             </div>
-            <div class="preview-footer-action" style="justify-content: flex-end;">
+            <div class="preview-footer-action pd-s-34">
               <a href="{{ $fullUrl }}" target="_blank" rel="noopener noreferrer" class="btn-read-orig-link">
                 Đọc bài gốc <i class="fa-solid fa-arrow-up-right-from-square"></i>
               </a>
@@ -190,69 +199,87 @@
       @php
         $isDetailLiked = in_array($post->id, session('liked_posts', []));
       @endphp
-      <div class="post-footer-row" style="display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 0; border-top: 1px solid var(--border-light); border-bottom: 1px solid var(--border-light); margin-top: 2rem;">
-        <div style="display: flex; align-items: center; gap: 0.85rem;">
+      <div class="post-footer-row pd-s-35">
+        <div class="pd-s-36">
           <button type="button" class="post-meta-btn like-btn {{ $isDetailLiked ? 'liked' : '' }}" data-post-id="{{ $post->id }}" onclick="togglePostLike({{ $post->id }}, this)" title="Thích bài viết" style="padding: 0.45rem 1rem; font-size: 0.92rem; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 0.45rem;">
             <i class="{{ $isDetailLiked ? 'fa-solid' : 'fa-regular' }} fa-heart" style="{{ $isDetailLiked ? 'color: #ef4444;' : '' }}"></i>
             <span class="likes-count">{{ $post->likes_count ?? 0 }}</span> Thích
           </button>
-          <a href="#comments" class="post-meta-btn" title="Bình luận" style="padding: 0.45rem 1rem; font-size: 0.92rem; border-radius: 6px; text-decoration: none; display: inline-flex; align-items: center; gap: 0.45rem;">
+          <a href="#comments" class="post-meta-btn pd-s-37" title="Bình luận">
             <i class="fa-regular fa-comment"></i>
             <span>{{ $post->comments->count() }}</span> Thảo luận
           </a>
         </div>
-        <div style="display: flex; align-items: center; gap: 0.75rem;">
-          <button type="button" class="post-meta-btn" onclick="copyPostShareLink(window.location.href)" title="Chia sẻ bài viết" style="padding: 0.45rem 1rem; font-size: 0.92rem; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 0.45rem;">
+        <div class="pd-s-38">
+          @auth
+          <button type="button" id="btnBookmarkPost" class="post-meta-btn" onclick="togglePostBookmark({{ $post->id }}, this)" title="Lưu bài viết" style="padding: 0.45rem 1rem; font-size: 0.92rem; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 0.45rem; {{ !empty($isBookmarked) ? 'color: var(--executive-blue); border-color: var(--executive-blue); background: #eff6ff;' : '' }}">
+            <i class="{{ !empty($isBookmarked) ? 'fa-solid' : 'fa-regular' }} fa-bookmark"></i>
+            <span>{{ !empty($isBookmarked) ? 'Đã lưu' : 'Lưu bài viết' }}</span>
+          </button>
+          @endauth
+          <button type="button" class="post-meta-btn pd-s-39" onclick="copyPostShareLink(window.location.href)" title="Chia sẻ bài viết">
             <i class="fa-solid fa-share-nodes"></i> Chia sẻ
           </button>
         </div>
       </div>
 
       <!-- PHẦN BÌNH LUẬN CỦA THÀNH VIÊN (ĐỒNG BỘ 100% DATABASE) -->
-      <section id="comments" style="margin-top: 2.5rem; padding-top: 1.5rem; border-top: 2px solid #f1f5f9;">
-        <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-title); margin-bottom: 1rem;">
+      <section class="pd-s-40" id="comments">
+        <h3 class="pd-s-41">
           Bình luận & Thảo luận ({{ $post->comments->count() }})
         </h3>
 
         <!-- Form gửi bình luận thực tế -->
         <form action="{{ route('post.comment', $post->id) }}" method="POST" style="margin-bottom: 1.75rem;">
           @csrf
-          <div style="margin-bottom: 0.65rem;">
-            <input type="text" name="author_name" placeholder="Họ tên của bạn (hoặc tên doanh nghiệp)..." style="width: 100%; padding: 0.6rem 0.85rem; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.88rem; outline: none;">
+          <div class="pd-s-42">
+            <input type="text" name="author_name" value="{{ auth()->check() ? auth()->user()->name : old('author_name') }}" placeholder="Họ tên của bạn (hoặc tên doanh nghiệp)..." style="width: 100%; padding: 0.6rem 0.85rem; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.88rem; outline: none;">
           </div>
-          <div style="margin-bottom: 0.65rem;">
-            <textarea name="content" rows="3" required style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.9rem; outline: none;" placeholder="Viết phản hồi hoặc câu hỏi của bạn cho Ban quản trị..."></textarea>
+          <div class="pd-s-42">
+            <textarea class="pd-s-43" name="content" rows="3" required placeholder="Viết phản hồi hoặc câu hỏi của bạn cho Ban quản trị..."></textarea>
           </div>
-          <div style="display: flex; justify-content: flex-end;">
-            <button type="submit" class="btn-publish-trigger" style="padding: 0.5rem 1.25rem; font-size: 0.85rem; border: none; background: var(--executive-blue); color: #fff; border-radius: 6px; font-weight: 700; cursor: pointer;">
+          <div class="pd-s-44">
+            <button type="submit" class="btn-publish-trigger pd-s-45">
               <i class="fa-solid fa-paper-plane"></i> Gửi bình luận
             </button>
           </div>
         </form>
 
         <!-- Danh sách bình luận thực tế từ Database -->
-        <div id="commentsList" style="display: flex; flex-direction: column; gap: 1rem;">
+        <div class="pd-s-46" id="commentsList">
           @php
             $sessionLikedComments = session('liked_comments', []);
           @endphp
-          @forelse($post->comments as $comment)
+          @forelse($post->comments as $cIndex => $comment)
           @php
-            $isCommentLiked = in_array($comment->id, $sessionLikedComments) || (($comment->likes_count ?? 0) > 0);
-            $isAuthorLiked = ($comment->likes_count ?? 0) > 0;
+            $isCommentLiked = in_array($comment->id, $sessionLikedComments) || (auth()->check() && auth()->user()->isAdmin() && ($comment->is_author_liked ?? false));
+            $isAuthorLiked = (bool) ($comment->is_author_liked ?? false);
+            $isExtraComment = $cIndex >= 5;
           @endphp
-          <div class="comment-item-card" id="comment-item-{{ $comment->id }}" style="display: flex; gap: 0.75rem; background: var(--bg-subtle); padding: 1rem; border-radius: 8px; border: 1px solid var(--border-light); transition: all 0.2s ease;">
-            <div class="author-circle-avatar" style="width: 36px; height: 36px; font-size: 0.78rem; background: #e2e8f0; color: #475569; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;">
-              {{ mb_strtoupper(mb_substr($comment->author_name, 0, 2, 'UTF-8'), 'UTF-8') }}
-            </div>
-            <div style="flex: 1;">
-              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.2rem;">
-                <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-title);">{{ $comment->author_name }}</div>
-                <div style="font-size: 0.74rem; color: var(--text-light-muted);">{{ $comment->created_at->diffForHumans() }}</div>
+          <div class="comment-item-card {{ $isExtraComment ? 'extra-comment-item' : '' }}" id="comment-item-{{ $comment->id }}" style="{{ $isExtraComment ? 'display: none;' : 'display: flex;' }} gap: 0.75rem; background: var(--bg-subtle); padding: 1rem; border-radius: 8px; border: 1px solid var(--border-light); transition: all 0.2s ease;">
+            @if($comment->user)
+              <img src="{{ $comment->user->avatar_url }}" alt="{{ $comment->author_name }}" style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 1px solid var(--border-card);" onerror="this.onerror=null; this.src='{{ asset('assets/images/admin-khanh.jpg') }}';">
+            @else
+              <div class="author-circle-avatar pd-s-47">
+                {{ mb_strtoupper(mb_substr($comment->author_name, 0, 2, 'UTF-8'), 'UTF-8') }}
               </div>
-              <p style="font-size: 0.88rem; color: var(--text-body); line-height: 1.5; margin: 0 0 0.5rem 0;">{{ $comment->content }}</p>
+            @endif
+            <div class="pd-s-48">
+              <div class="pd-s-49">
+                <div class="pd-s-50">
+                  <span>{{ $comment->user?->name ?? $comment->author_name }}</span>
+                  @if($comment->user?->isAdmin())
+                    <span class="pd-s-51">Admin</span>
+                  @elseif($comment->user?->isSubadmin())
+                    <span class="pd-s-52">Subadmin</span>
+                  @endif
+                </div>
+                <div class="pd-s-53">{{ $comment->created_at->diffForHumans() }}</div>
+              </div>
+              <p class="pd-s-54">{{ $comment->content }}</p>
 
               <!-- THANH TƯƠNG TÁC: NÚT THẢ TIM & HUY HIỆU TÁC GIẢ ĐÃ THÍCH -->
-              <div class="comment-actions-bar" style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
+              <div class="comment-actions-bar pd-s-55">
                 {{-- Nút Thích bình luận --}}
                 <button type="button" 
                         class="btn-comment-like {{ $isCommentLiked ? 'liked' : '' }}" 
@@ -262,6 +289,37 @@
                   <i class="{{ $isCommentLiked ? 'fa-solid' : 'fa-regular' }} fa-heart"></i>
                   <span class="comment-like-count">{{ ($comment->likes_count ?? 0) > 0 ? $comment->likes_count : '' }}</span>
                 </button>
+
+                {{-- Nút Trả lời bình luận --}}
+                <button type="button"
+                        onclick="toggleReplyForm({{ $comment->id }})"
+                        style="background: none; border: none; color: var(--text-muted); font-size: 0.78rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.45rem; border-radius: 4px;">
+                  <i class="fa-regular fa-comment-dots"></i> Trả lời
+                </button>
+
+                @if(auth()->check() && $comment->user_id === auth()->id())
+                <button type="button"
+                        onclick="openEditMyCommentModal(this)"
+                        data-comment-id="{{ $comment->id }}"
+                        data-content="{{ $comment->content }}"
+                        style="background: none; border: none; color: var(--executive-blue); font-size: 0.78rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.28rem; padding: 0.2rem 0.45rem; border-radius: 4px;"
+                        title="Chỉnh sửa bình luận">
+                  <i class="fa-regular fa-pen-to-square"></i> Sửa
+                </button>
+                <button type="button"
+                        onclick="openDeleteMyCommentModal({{ $comment->id }})"
+                        style="background: none; border: none; color: #ef4444; font-size: 0.78rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.28rem; padding: 0.2rem 0.45rem; border-radius: 4px;"
+                        title="Xóa bình luận của bạn">
+                  <i class="fa-regular fa-trash-can"></i> Xóa
+                </button>
+                @elseif(auth()->check())
+                <button type="button"
+                        onclick="openReportCommentModal({{ $comment->id }}, '{{ addslashes($comment->author_name) }}')"
+                        style="background: none; border: none; color: var(--text-muted); font-size: 0.76rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.28rem; padding: 0.2rem 0.45rem; border-radius: 4px;"
+                        title="Báo cáo bình luận vi phạm">
+                  <i class="fa-regular fa-flag"></i> Báo cáo
+                </button>
+                @endif
 
                 {{-- Huy hiệu Tác giả đã thích --}}
                 <div class="author-liked-badge" 
@@ -275,15 +333,126 @@
                   <span>Tác giả đã thích</span>
                 </div>
               </div>
+
+              <!-- Form Trả lời bình luận (ẩn mặc định) -->
+              <form id="replyForm-{{ $comment->id }}" action="{{ route('post.comment', $post->id) }}" method="POST" style="display: none; margin-top: 0.75rem; padding: 0.75rem; background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 8px;">
+                @csrf
+                <input type="hidden" name="parent_id" value="{{ $comment->id }}">
+                @if(!auth()->check())
+                <input class="pd-s-56" type="text" name="author_name" placeholder="Tên của bạn...">
+                @else
+                <input type="hidden" name="author_name" value="{{ auth()->user()->name }}">
+                @endif
+                <textarea name="content" rows="2" required placeholder="Trả lời {{ $comment->author_name }}..." style="width: 100%; padding: 0.55rem 0.75rem; border-radius: 6px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.84rem; outline: none; margin-bottom: 0.5rem;"></textarea>
+                <div class="pd-s-57">
+                  <button type="button" onclick="toggleReplyForm({{ $comment->id }})" style="padding: 0.35rem 0.75rem; font-size: 0.78rem; border: 1px solid #cbd5e1; background: transparent; border-radius: 6px; cursor: pointer; color: var(--text-muted);">Hủy</button>
+                  <button class="pd-s-58" type="submit">Gửi trả lời</button>
+                </div>
+              </form>
+
+              <!-- Danh sách các câu trả lời lồng bên dưới -->
+              @if($comment->replies && $comment->replies->count() > 0)
+              @php $replyTotal = $comment->replies->count(); @endphp
+              @if($replyTotal > 2)
+                <div class="replies-toggle-wrap">
+                  <button type="button" class="btn-toggle-replies" onclick="toggleCommentReplies({{ $comment->id }}, {{ $replyTotal }}, this)">
+                    <i class="fa-solid fa-turn-up fa-rotate-90"></i>
+                    <span>Xem {{ $replyTotal }} phản hồi</span>
+                  </button>
+                </div>
+              @endif
+              <div class="pd-s-59" id="replies-list-{{ $comment->id }}" style="{{ $replyTotal > 2 ? 'display: none;' : '' }}">
+                @foreach($comment->replies as $reply)
+                @php
+                  $isReplyLiked = in_array($reply->id, $sessionLikedComments) || (auth()->check() && auth()->user()->isAdmin() && ($reply->is_author_liked ?? false));
+                  $isReplyAuthorLiked = (bool) ($reply->is_author_liked ?? false);
+                @endphp
+                <div id="comment-item-{{ $reply->id }}" style="display: flex; gap: 0.6rem; background: var(--bg-card); padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-light);">
+                  @if($reply->user)
+                    <img src="{{ $reply->user->avatar_url }}" alt="{{ $reply->author_name }}" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 1px solid var(--border-card);" onerror="this.onerror=null; this.src='{{ asset('assets/images/admin-khanh.jpg') }}';">
+                  @else
+                    <div class="pd-s-60">
+                      {{ mb_strtoupper(mb_substr($reply->author_name, 0, 2, 'UTF-8'), 'UTF-8') }}
+                    </div>
+                  @endif
+                  <div class="pd-s-48">
+                    <div class="pd-s-61">
+                      <span class="pd-s-62">
+                        <span>{{ $reply->user?->name ?? $reply->author_name }}</span>
+                        @if($reply->user?->isAdmin())
+                          <span class="pd-s-63">Admin</span>
+                        @elseif($reply->user?->isSubadmin())
+                          <span class="pd-s-64">Subadmin</span>
+                        @endif
+                      </span>
+                      <span class="pd-s-65">{{ $reply->created_at->diffForHumans() }}</span>
+                    </div>
+                    <p class="pd-s-66">{{ $reply->content }}</p>
+                    <div class="pd-s-67">
+                      <button type="button"
+                              class="btn-comment-like {{ $isReplyLiked ? 'liked' : '' }}"
+                              data-comment-id="{{ $reply->id }}"
+                              onclick="toggleCommentLikeFront({{ $reply->id }}, this)"
+                              title="{{ $isReplyLiked ? 'Bỏ thích' : 'Thích bình luận' }}">
+                        <i class="{{ $isReplyLiked ? 'fa-solid' : 'fa-regular' }} fa-heart"></i>
+                        <span class="comment-like-count">{{ ($reply->likes_count ?? 0) > 0 ? $reply->likes_count : '' }}</span>
+                      </button>
+                      @if(auth()->check() && $reply->user_id === auth()->id())
+                      <button type="button"
+                              onclick="openEditMyCommentModal(this)"
+                              data-comment-id="{{ $reply->id }}"
+                              data-content="{{ $reply->content }}"
+                              style="background: none; border: none; color: var(--executive-blue); font-size: 0.74rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.15rem 0.35rem;"
+                              title="Chỉnh sửa trả lời">
+                        <i class="fa-regular fa-pen-to-square"></i> Sửa
+                      </button>
+                      <button type="button"
+                              onclick="openDeleteMyCommentModal({{ $reply->id }})"
+                              style="background: none; border: none; color: #ef4444; font-size: 0.74rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.15rem 0.35rem;"
+                              title="Xóa trả lời của bạn">
+                        <i class="fa-regular fa-trash-can"></i> Xóa
+                      </button>
+                      @elseif(auth()->check())
+                      <button type="button"
+                              onclick="openReportCommentModal({{ $reply->id }}, '{{ addslashes($reply->author_name) }}')"
+                              style="background: none; border: none; color: var(--text-muted); font-size: 0.72rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.15rem 0.35rem;"
+                              title="Báo cáo vi phạm">
+                        <i class="fa-regular fa-flag"></i> Báo cáo
+                      </button>
+                      @endif
+                      <div class="author-liked-badge"
+                           id="authorHeartBadge-{{ $reply->id }}"
+                           style="{{ $isReplyAuthorLiked ? 'display: inline-flex;' : 'display: none;' }}"
+                           title="Bình luận này đã được tác giả thả tim">
+                        <div class="author-liked-avatar-wrap">
+                          <img src="{{ $authorUser?->avatar_url ?? $currentUser?->avatar_url ?? asset('assets/images/admin-khanh.jpg') }}" alt="Tác giả" onerror="this.onerror=null; this.src='{{ asset('assets/images/admin-khanh.jpg') }}';">
+                          <i class="fa-solid fa-heart badge-heart-icon"></i>
+                        </div>
+                        <span>Tác giả đã thích</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                @endforeach
+              </div>
+              @endif
             </div>
           </div>
           @empty
-          <div style="text-align: center; padding: 2rem 1rem; color: var(--text-muted); background: #f8fafc; border-radius: 8px; font-size: 0.86rem;">
+          <div class="pd-s-68">
             Chưa có bình luận nào cho bài viết này. Hãy là người đầu tiên để lại phản hồi!
           </div>
           @endforelse
         </div>
-      </section>
+        @if($post->comments->count() > 5)
+        <div class="pd-s-69" id="loadMoreCommentsWrap">
+          <button class="pd-s-70" type="button" onclick="loadMoreComments()" id="btnLoadMoreComments">
+            <i class="fa-solid fa-angles-down pd-s-71"></i>
+            <span>Xem thêm bình luận (<span id="remainingCommentsCount">{{ $post->comments->count() - 5 }}</span>)</span>
+          </button>
+        </div>
+        @endif
+</section>
     </article>
 
     <!-- SIDEBAR PHẢI (ĐỒNG BỘ 100% DATABASE) -->
@@ -321,7 +490,7 @@
         </div>
 
         <!-- Nút Kết nối / Về tôi -->
-        <a href="{{ route('about') }}" class="btn-median-connect" style="text-decoration: none;">
+        <a href="{{ route('about') }}" class="btn-median-connect pd-s-72">
           <i class="fa-solid fa-user"></i> Khám phá Về tôi
         </a>
       </div>
@@ -331,13 +500,13 @@
         $rightFeatured = $featuredPosts ?? ($trendingPosts ?? []);
       @endphp
       @if(isset($rightFeatured) && count($rightFeatured) > 0)
-      <div class="median-trending-card" style="margin-bottom: 1.5rem;">
+      <div class="median-trending-card pd-s-73">
         <div class="median-widget-header">
           <div class="median-widget-title">
-            <i class="fa-solid fa-heart" style="color: #ef4444;"></i>
+            <i class="fa-solid fa-heart pd-s-74"></i>
             <span>Bài viết nổi bật</span>
           </div>
-          <span style="font-size: 0.7rem; font-weight: 700; color: #ef4444; background: rgba(239, 68, 68, 0.12); padding: 0.15rem 0.5rem; border-radius: 4px; text-transform: uppercase;">Top yêu thích</span>
+          <span class="pd-s-75">Top yêu thích</span>
         </div>
         <div class="median-trending-list">
           @foreach($rightFeatured as $index => $tPost)
@@ -348,11 +517,11 @@
             </div>
             <div class="median-trending-info">
               <div class="median-trending-title">{{ $tPost->title }}</div>
-              <div class="median-trending-meta" style="display: flex; align-items: center; gap: 0.45rem;">
-                <span style="color: #ef4444; font-weight: 700; display: inline-flex; align-items: center; gap: 0.25rem;">
-                  <i class="fa-solid fa-heart" style="font-size: 0.68rem;"></i> {{ number_format($tPost->likes_count ?? 0) }}
+              <div class="median-trending-meta pd-s-76">
+                <span class="pd-s-77">
+                  <i class="fa-solid fa-heart pd-s-78"></i> {{ number_format($tPost->likes_count ?? 0) }}
                 </span>
-                <span style="color: var(--text-muted);">&bull;</span>
+                <span class="pd-s-79">&bull;</span>
                 <span>{{ $tPost->created_at ? $tPost->created_at->format('d/m') : '' }}</span>
               </div>
             </div>
@@ -371,11 +540,74 @@
 
 <!-- Lightbox xem ảnh kích thước lớn (Fullscreen Zoom) -->
 <div id="imageLightboxModal" style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); z-index: 99999; align-items: center; justify-content: center; backdrop-filter: blur(6px); cursor: pointer;" onclick="this.style.display='none'; document.body.style.overflow=''">
-  <div style="position: relative; max-width: 90%; max-height: 90%; text-align: center;" onclick="event.stopPropagation()">
-    <img id="lightboxImg" src="" alt="Ảnh kích thước lớn" style="max-width: 100%; max-height: 86vh; border-radius: 8px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6); object-fit: contain;">
-    <button type="button" onclick="document.getElementById('imageLightboxModal').style.display='none'; document.body.style.overflow=''" style="position: absolute; top: -16px; right: -16px; background: #ef4444; color: #fff; border: 2px solid #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 6px rgba(0,0,0,0.2);">
+  <div class="pd-s-80" onclick="event.stopPropagation()">
+    <img class="pd-s-81" id="lightboxImg" src="" alt="Ảnh kích thước lớn">
+    <button class="pd-s-82" type="button" onclick="document.getElementById('imageLightboxModal').style.display='none'; document.body.style.overflow=''">
       <i class="fa-solid fa-xmark"></i>
     </button>
+  </div>
+</div>
+@endsection
+
+@section('modals')
+<!-- MODAL XÁC NHẬN XÓA BÌNH LUẬN CỦA TÔI (PHỦ TOÀN MÀN HÌNH) -->
+<div id="deleteMyCommentModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 999999; align-items: center; justify-content: center; padding: 1rem;">
+  <div class="pd-s-83">
+    <div class="pd-s-84">
+      <div class="pd-s-85">
+        <i class="fa-regular fa-trash-can"></i>
+      </div>
+      <h4 class="pd-s-86">Xác nhận xóa bình luận</h4>
+      <p class="pd-s-87">Bạn có chắc chắn muốn xóa bình luận này không? Hành động này không thể hoàn tác.</p>
+    </div>
+    <form class="pd-s-88" id="deleteMyCommentForm" method="POST">
+      @csrf
+      @method('DELETE')
+      <button class="pd-s-89" type="button" onclick="closeDeleteMyCommentModal()">Hủy bỏ</button>
+      <button class="pd-s-90" type="submit">Xóa bình luận</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL SỬA BÌNH LUẬN CỦA TÔI -->
+<div id="editMyCommentModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 999999; align-items: center; justify-content: center; padding: 1rem;">
+  <div class="pd-s-91">
+    <div class="pd-s-92">
+      <h4 class="pd-s-93"><i class="fa-regular fa-pen-to-square pd-s-71"></i> Chỉnh sửa bình luận</h4>
+      <button class="pd-s-94" type="button" onclick="closeEditMyCommentModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form class="pd-s-95" id="editMyCommentForm" method="POST">
+      @csrf
+      @method('PATCH')
+      <textarea class="pd-s-96" name="content" id="editMyCommentTextarea" rows="4" required></textarea>
+      <div class="pd-s-97">
+        <button class="pd-s-98" type="button" onclick="closeEditMyCommentModal()">Hủy</button>
+        <button class="pd-s-99" type="submit">Lưu thay đổi</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL BÁO CÁO BÌNH LUẬN VI PHẠM -->
+<div id="reportCommentModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 999999; align-items: center; justify-content: center; padding: 1rem;">
+  <div class="pd-s-100">
+    <div class="pd-s-92">
+      <h4 class="pd-s-93"><i class="fa-regular fa-flag pd-s-101"></i> Báo cáo bình luận</h4>
+      <button class="pd-s-94" type="button" onclick="closeReportCommentModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form class="pd-s-95" id="reportCommentForm" method="POST">
+      @csrf
+      <div class="pd-s-102">Báo cáo bình luận của <strong class="pd-s-103" id="reportTargetAuthor"></strong> đến Ban quản trị:</div>
+      <select class="pd-s-104" name="reason">
+        <option value="Spam / Quảng cáo rác">Spam / Quảng cáo rác</option>
+        <option value="Ngôn từ thô tục / Xúc phạm">Ngôn từ thô tục / Xúc phạm</option>
+        <option value="Thông tin sai sự thật / Lừa đảo">Thông tin sai sự thật / Lừa đảo</option>
+      </select>
+      <div class="pd-s-97">
+        <button class="pd-s-98" type="button" onclick="closeReportCommentModal()">Hủy</button>
+        <button class="pd-s-105" type="submit">Gửi báo cáo</button>
+      </div>
+    </form>
   </div>
 </div>
 @endsection

@@ -5,14 +5,10 @@
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  position: sticky;
-  top: calc(58px + 1.25rem);
-  max-height: calc(100vh - 58px - 2rem);
-  overflow-y: auto;
-  overflow-x: hidden;
+  position: static;
+  max-height: none;
+  overflow: visible;
   box-sizing: border-box;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(148, 163, 184, 0.3) transparent;
 }
 
 .right-sidebar-panel::-webkit-scrollbar {
@@ -354,6 +350,7 @@
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   position: relative;
   overflow: hidden;
+  flex-shrink: 0;
   box-shadow: var(--shadow-sm);
 }
 
@@ -585,6 +582,7 @@
   text-align: center;
   position: relative;
   overflow: hidden;
+  flex-shrink: 0;
   box-shadow: var(--shadow-sm);
   box-sizing: border-box;
 }
@@ -722,6 +720,7 @@
   border-radius: 8px;
   padding: 1.25rem;
   margin-bottom: 1.5rem;
+  flex-shrink: 0;
   box-shadow: var(--shadow-sm);
 }
 

@@ -30,3 +30,6 @@
 
 /* 9. Giao diện Tối Toàn diện (Obsidian Dark Mode System) */
 @import './dark-theme.css';
+
+/* 9. Extracted page & component styles */
+@import './pages-extra.css';

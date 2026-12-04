@@ -20,10 +20,15 @@
 
     <!-- Font Awesome Icons 6.5.1 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts hỗ trợ tiếng Việt đầy đủ cho trình soạn thảo & hiển thị bài viết -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;700&family=Be+Vietnam+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400&family=Crimson+Pro:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@400;500;700&family=Dancing+Script:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&family=Lato:wght@400;700&family=Lexend:wght@400;600;700&family=Lobster&family=Lora:ital,wght@0,400;0,700;1,400&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@400;600;700;800&family=Mulish:wght@400;600;700&family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Nunito:wght@400;600;700&family=Open+Sans:wght@400;600;700&family=Oswald:wght@400;600;700&family=Pacifico&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;600;700&family=Poppins:wght@400;600;700&family=Quicksand:wght@400;600;700&family=Raleway:wght@400;600;700&family=Roboto:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,700;1,400&family=Work+Sans:wght@400;600;700&display=swap">
 
     <!-- Direct Core CSS & Laravel Vite Bundled Assets -->
-    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ filemtime(public_path('css/style.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/sidebar.css') }}?v={{ filemtime(public_path('css/sidebar.css')) }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="stylesheet" href="{{ asset('css/posts.css') }}?v={{ filemtime(public_path('css/posts.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/pages-extra.css') }}?v={{ filemtime(public_path('css/pages-extra.css')) }}">
 
     <!-- Cấu hình giao diện động từ Database -->
     <style>
@@ -107,22 +112,22 @@
 
             <!-- THÔNG BÁO FLASH MESSAGE TOÀN HỆ THỐNG -->
             @if(session('success'))
-            <div style="margin: 1.25rem 1.75rem 0 1.75rem; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 0.85rem 1.25rem; border-radius: 8px; font-size: 0.88rem; font-weight: 600; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.05); animation: fadeInAlert 0.3s ease;">
-                <div style="display: flex; align-items: center; gap: 0.65rem;">
-                    <i class="fa-solid fa-circle-check" style="color: #10b981; font-size: 1.15rem;"></i>
+            <div class="app-s-1">
+                <div class="app-s-2">
+                    <i class="fa-solid fa-circle-check app-s-3"></i>
                     <span>{{ session('success') }}</span>
                 </div>
-                <button type="button" onclick="this.parentElement.remove()" style="background: none; border: none; color: #065f46; font-size: 1.25rem; cursor: pointer; line-height: 1; padding: 0 0.25rem;">&times;</button>
+                <button class="app-s-4" type="button" onclick="this.parentElement.remove()">&times;</button>
             </div>
             @endif
 
             @if(session('error'))
-            <div style="margin: 1.25rem 1.75rem 0 1.75rem; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 0.85rem 1.25rem; border-radius: 8px; font-size: 0.88rem; font-weight: 600; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
-                <div style="display: flex; align-items: center; gap: 0.65rem;">
-                    <i class="fa-solid fa-triangle-exclamation" style="color: #ef4444; font-size: 1.15rem;"></i>
+            <div class="app-s-5">
+                <div class="app-s-2">
+                    <i class="fa-solid fa-triangle-exclamation app-s-6"></i>
                     <span>{{ session('error') }}</span>
                 </div>
-                <button type="button" onclick="this.parentElement.remove()" style="background: none; border: none; color: #991b1b; font-size: 1.25rem; cursor: pointer; line-height: 1; padding: 0 0.25rem;">&times;</button>
+                <button class="app-s-7" type="button" onclick="this.parentElement.remove()">&times;</button>
             </div>
             @endif
 
@@ -137,8 +142,34 @@
     <!-- KHU VỰC MODAL RIÊNG CỦA TỪNG TRANG -->
     @yield('modals')
 
+    <!-- MODAL XÁC NHẬN ĐĂNG XUẤT TOÀN HỆ THỐNG -->
+    @auth
+    <div id="logoutConfirmModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(4px); z-index: 10000; align-items: center; justify-content: center; padding: 1rem;">
+        <div class="app-s-8">
+            <div class="app-s-9">
+                <div class="app-s-10">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                </div>
+                <h3 class="app-s-11">Xác nhận đăng xuất</h3>
+                <p class="app-s-12">
+                    Bạn có chắc chắn muốn đăng xuất khỏi tài khoản hiện tại không?
+                </p>
+            </div>
+            <div class="app-s-13">
+                <button class="app-s-14" type="button" onclick="closeLogoutConfirmModal()">
+                    Hủy bỏ
+                </button>
+                <button class="app-s-15" type="button" onclick="submitLogoutConfirm()">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Đăng xuất
+                </button>
+            </div>
+        </div>
+    </div>
+@endauth
+
     <!-- CHUNG JAVASCRIPT TOÀN HỆ THỐNG -->
     <script src="{{ asset('js/main.js') }}"></script>
+    <script src="{{ asset('js/pages-extra.js') }}?v={{ filemtime(public_path('js/pages-extra.js')) }}"></script>
 
     @stack('scripts')
 </body>
