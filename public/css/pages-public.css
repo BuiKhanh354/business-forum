@@ -1,0 +1,435 @@
+/* === PAGES PUBLIC: LAYOUT, POST DETAIL, SAVED/LIKED, PAGINATION === */
+
+/* --- Wider breathable desktop layout --- */
+@media (min-width: 1025px) {
+  .main-content-scroll { max-width: 1480px; padding: 2rem 2.5rem; }
+  .forum-body-grid { grid-template-columns: minmax(0, 1fr) 320px; gap: 2.25rem; }
+}
+
+
+/* --- Comment replies collapse toggle --- */
+.replies-toggle-wrap { margin-top: 0.6rem; }
+.btn-toggle-replies { background: none; border: none; color: var(--executive-blue, #2563eb); font-size: 0.8rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.2rem 0; }
+.btn-toggle-replies:hover { text-decoration: underline; }
+
+.comment-login-gate {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding: 1rem 1.2rem;
+    margin-bottom: 1.75rem;
+    border: 1px dashed var(--border-card);
+    border-radius: 10px;
+    background: var(--bg-subtle);
+}
+.comment-login-gate-text {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+.comment-login-gate-text i {
+    color: var(--executive-blue, #2563eb);
+}
+.comment-login-gate-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+}
+.comment-login-gate-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.55rem 1.05rem;
+    border-radius: 8px;
+    background: var(--executive-blue, #2563eb);
+    color: #ffffff;
+    font-size: 0.86rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+.comment-login-gate-btn:hover {
+    opacity: 0.92;
+}
+.comment-login-gate-sub {
+    color: var(--executive-blue, #2563eb);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+.comment-login-gate-sub:hover {
+    text-decoration: underline;
+}
+.comment-reply-login-link {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.45rem;
+}
+.comment-reply-login-link:hover {
+    color: var(--executive-blue, #2563eb);
+}
+
+/* ==========================================================================
+   RESPONSIVE TRANG CHI TIẾT BÀI VIẾT (DESKTOP / TABLET / MOBILE)
+   ========================================================================== */
+.post-card.pd-s-8 {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+}
+.pd-s-10,
+.pd-s-25,
+.pd-s-26,
+.pd-s-33 {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+.post-rich-content {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+.post-rich-content img,
+.post-rich-content video,
+.post-rich-content iframe {
+    max-width: 100% !important;
+    height: auto !important;
+}
+.post-rich-content table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+}
+.post-rich-content pre,
+.post-rich-content code {
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+.pd-s-35 {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+.pd-s-36,
+.pd-s-38 {
+    flex-wrap: wrap;
+    gap: 0.55rem;
+}
+.pd-s-40 .comment-item-card > .pd-s-48 {
+    min-width: 0;
+    flex: 1;
+}
+.pd-s-40 .comment-item-card > .pd-s-47 {
+    flex: 0 0 36px !important;
+    width: 36px;
+    height: 36px;
+}
+
+@media (max-width: 1024px) {
+    .forum-body-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+    .forum-body-grid > * {
+        min-width: 0;
+    }
+    .pd-s-8 {
+        padding: 1.5rem;
+    }
+    .pd-s-11,
+    .pd-s-13,
+    .pd-s-16,
+    .pd-s-19,
+    .pd-s-21 {
+        height: 320px;
+    }
+}
+
+@media (max-width: 640px) {
+    .pd-s-8 {
+        padding: 1.05rem;
+    }
+    .post-header-author {
+        align-items: flex-start;
+        gap: 0.65rem;
+    }
+    .author-name-row {
+        flex-wrap: wrap;
+        gap: 0.35rem;
+    }
+    .pd-s-10 {
+        font-size: 1.25rem;
+        line-height: 1.38;
+    }
+    .pd-s-11 {
+        height: 220px;
+    }
+    .pd-s-13,
+    .pd-s-16,
+    .pd-s-19 {
+        height: 240px;
+        gap: 5px;
+    }
+    .pd-s-21 {
+        height: 260px;
+        gap: 5px;
+    }
+    .pd-s-25 {
+        font-size: 0.96rem;
+        padding: 0.85rem 1rem;
+    }
+    .pd-s-26 {
+        font-size: 0.93rem;
+        line-height: 1.75;
+    }
+    .pd-s-35 {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .pd-s-36,
+    .pd-s-38 {
+        width: 100%;
+        justify-content: flex-start;
+    }
+    .pd-s-37,
+    .pd-s-39,
+    #btnBookmarkPost {
+        padding: 0.42rem 0.78rem !important;
+        font-size: 0.84rem !important;
+    }
+    .comment-item-card {
+        padding: 0.85rem !important;
+    }
+    .pd-s-59 {
+        margin-left: 0 !important;
+        padding-left: 0.6rem !important;
+    }
+}
+
+/* ==========================================================================
+   RESPONSIVE BÀI VIẾT ĐÃ LƯU, ĐÃ THÍCH & THÔNG TIN CÁ NHÂN (ĐỦ KHÔNG GIAN)
+   ========================================================================== */
+.app-s-297,
+.app-s-553 {
+    max-width: 100%;
+    width: 100%;
+    margin: 0;
+}
+.app-s-300 {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    flex-wrap: nowrap;
+    min-width: 0;
+    max-width: 100%;
+}
+.app-s-301 {
+    flex: 1;
+    min-width: 0;
+}
+.app-s-301 a,
+.app-s-303 {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+.app-s-694 {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+[data-dark-variant="vesper"] .app-s-300 a[style*="var(--executive-blue)"],
+body.theme-vesper-dark .app-s-300 a[style*="var(--executive-blue)"],
+[data-dark-variant="vesper"] .app-s-552,
+body.theme-vesper-dark .app-s-552 {
+    color: #101010 !important;
+}
+
+@media (max-width: 1200px) and (min-width: 961px) {
+    .app-s-627,
+    .app-s-556 {
+        grid-template-columns: 270px minmax(0, 1fr);
+        gap: 1.25rem;
+    }
+}
+
+@media (max-width: 720px) {
+    .app-s-300 {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 1rem;
+        gap: 0.85rem;
+    }
+    .app-s-300 > a:first-child {
+        width: 100% !important;
+        height: 175px !important;
+    }
+    .app-s-694 {
+        width: 100%;
+        justify-content: flex-end;
+        padding-top: 0.65rem;
+        border-top: 1px dashed var(--border-light, #e2e8f0);
+    }
+    .app-s-300 > a:last-child {
+        align-self: flex-end;
+    }
+}
+
+/* ==========================================================================
+   CỐ ĐỊNH (STICKY) CỘT PHẢI: TÁC GIẢ & TOP 5 BÀI VIẾT NỔI BẬT KHI CUỘN TRANG
+   ========================================================================== */
+@media (min-width: 1025px) {
+    .right-sidebar-panel {
+        position: sticky;
+        top: 84px;
+        max-height: calc(100vh - 104px);
+        overflow-y: auto;
+        align-self: start;
+        padding-right: 2px;
+    }
+}
+
+/* ==========================================================================
+   RESPONSIVE PHÂN TRANG TRANG CHỦ PUBLIC & CÁC TRANG DANH SÁCH
+   ========================================================================== */
+.app-s-288 a,
+.app-s-288 span {
+    white-space: nowrap;
+}
+[data-dark-variant="vesper"] .app-s-288 a[style*="var(--executive-blue)"],
+body.theme-vesper-dark .app-s-288 a[style*="var(--executive-blue)"] {
+    color: #101010 !important;
+}
+.app-s-308 {
+    display: flex;
+    justify-content: center;
+    margin-top: 1.5rem;
+}
+.app-s-308 nav {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+@media (max-width: 640px) {
+    .app-s-288 {
+        gap: 0.32rem;
+        margin-top: 1.25rem;
+    }
+    .app-s-288 a,
+    .app-s-289 {
+        padding: 0.36rem 0.56rem !important;
+        font-size: 0.78rem !important;
+        min-width: 32px !important;
+        height: 32px !important;
+        border-radius: 7px !important;
+    }
+}
+
+
+.post-meta-btn.bookmark-icon-btn.saved {
+    color: var(--executive-blue, #2563eb) !important;
+    border-color: var(--executive-blue-border, rgba(37, 99, 235, 0.35)) !important;
+    background: var(--executive-blue-light, rgba(37, 99, 235, 0.1)) !important;
+}
+
+
+#loadMoreCommentsWrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+
+/* ==========================================================================
+   RESPONSIVE TRANG VỀ TÔI (FOUNDER ADMIN & CÁC KHỐI KẾT NỐI)
+   ========================================================================== */
+.app-s-99 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.admin-connect-hero-card,
+.admin-photo-col,
+.admin-info-col,
+.app-s-99 > .widget-card {
+    min-width: 0;
+    max-width: 100%;
+}
+.admin-quick-footer {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+.admin-welcome-headline,
+.admin-welcome-paragraph,
+.admin-quote-box {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+[data-dark-variant="vesper"] .btn-send-admin-quick,
+body.theme-vesper-dark .btn-send-admin-quick {
+    color: #101010 !important;
+}
+
+@media (max-width: 1180px) and (min-width: 961px) {
+    .admin-connect-grid {
+        grid-template-columns: 300px minmax(0, 1fr);
+    }
+    .admin-photo-col,
+    .admin-info-col {
+        padding: 1.75rem 1.5rem;
+    }
+}
+
+@media (max-width: 960px) {
+    .app-s-99 {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.15rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .admin-photo-col,
+    .admin-info-col,
+    .app-s-99 > .app-s-100 {
+        padding: 1.25rem 1rem;
+    }
+    .admin-welcome-headline {
+        font-size: 1.32rem;
+        line-height: 1.35;
+    }
+    .admin-quick-message-box {
+        padding: 1rem;
+    }
+    .btn-send-admin-quick {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+.report-custom-reason-wrap {
+    margin-bottom: 1rem;
+}
+#reportCommentModal .pd-s-100,
+#editMyCommentModal .pd-s-91,
+#deleteMyCommentModal .pd-s-83 {
+    background: var(--bg-card, #ffffff);
+    border: 1px solid var(--border-card, #e2e8f0);
+    color: var(--text-body);
+}
+#reportCommentModal .pd-s-104,
+#reportCommentModal .pd-s-96,
+#editMyCommentModal .pd-s-96 {
+    background: var(--bg-subtle, #f8fafc);
+    border-color: var(--border-card, #cbd5e1);
+    color: var(--text-title);
+}

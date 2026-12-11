@@ -18,7 +18,7 @@ Route::get('/', [BlogController::class, 'home'])->name('home');
 Route::get('/ve-toi', [BlogController::class, 'about'])->name('about');
 Route::get('/bai-viet/{id?}', [BlogController::class, 'postDetail'])->name('post.detail');
 Route::post('/bai-viet/{id}/thich', [BlogController::class, 'togglePostLike'])->name('post.like');
-Route::post('/bai-viet/{id}/binh-luan', [BlogController::class, 'storeComment'])->name('post.comment');
+Route::post('/bai-viet/{id}/binh-luan', [BlogController::class, 'storeComment'])->middleware('auth')->name('post.comment');
 Route::post('/binh-luan/{id}/thich', [BlogController::class, 'toggleCommentLike'])->name('comment.like');
 Route::get('/lien-he', [BlogController::class, 'contact'])->name('contact');
 Route::post('/lien-he', [BlogController::class, 'submitProposal'])->name('contact.submit');
@@ -31,11 +31,11 @@ Route::post('/dang-nhap', [AuthController::class, 'authenticate'])->name('login.
 Route::get('/dang-ky', [AuthController::class, 'register'])->name('register');
 Route::post('/dang-ky', [AuthController::class, 'storeRegister'])->name('register.submit');
 Route::get('/quen-mat-khau', [AuthController::class, 'forgotPassword'])->name('password.request');
-Route::post('/quen-mat-khau/bang-ma-pin', [AuthController::class, 'resetPasswordWithPin'])->name('password.reset.pin');
-Route::post('/quen-mat-khau/nho-admin', [AuthController::class, 'requestAdminReset'])->name('password.request.admin');
-Route::get('/quen-mat-khau/trang-thai-ho-tro', [AuthController::class, 'checkAdminResetStatus'])->name('password.support.status');
-Route::get('/dat-lai-mat-khau/{token}', [AuthController::class, 'showTokenResetForm'])->name('password.reset.token');
-Route::post('/dat-lai-mat-khau-link', [AuthController::class, 'resetPasswordByToken'])->name('password.reset.token.submit');
+Route::post('/quen-mat-khau/gui-otp-email', [AuthController::class, 'sendResetCode'])->name('password.email');
+Route::get('/dat-lai-mat-khau-email', [AuthController::class, 'resetPasswordForm'])->name('password.reset.form');
+Route::post('/dat-lai-mat-khau-email', [AuthController::class, 'resetPassword'])->name('password.update');
+Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])->name('auth.google');
+Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('auth.google.callback');
 Route::post('/dang-xuat', [AuthController::class, 'logout'])->name('logout');
 
 // Cổng đăng nhập Quản trị viên riêng (Admin & Subadmin)
@@ -47,7 +47,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/tai-khoan', [AdminController::class, 'profile'])->name('user.profile');
     Route::post('/tai-khoan', [AdminController::class, 'updateProfile'])->name('user.profile.update');
     Route::post('/tai-khoan/doi-mat-khau', [AdminController::class, 'changePassword'])->name('user.password.change');
-    Route::post('/tai-khoan/ma-pin', [AdminController::class, 'updateSecurityPin'])->name('user.pin.update');
     Route::get('/thong-bao-ca-nhan/{id}', [BlogController::class, 'readMemberNotification'])->name('member.notifications.go');
     Route::post('/thong-bao-ca-nhan/da-doc', [BlogController::class, 'markMemberNotificationsRead'])->name('member.notifications.read');
     Route::post('/bai-viet/{id}/luu', [BlogController::class, 'toggleBookmark'])->name('post.bookmark');
@@ -93,11 +92,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin,subadmin
     Route::post('/thong-bao/doc-muc', [AdminController::class, 'markSingleNotificationRead'])->name('notifications.readSingle');
     Route::post('/thong-bao/danh-dau-da-doc', [AdminController::class, 'markNotificationsRead'])->name('notifications.read');
 
-    // Tab riêng xử lý Yêu cầu cấp lại mật khẩu (Admin & Subadmin)
-    Route::get('/yeu-cau-mat-khau', [UserManagementController::class, 'passwordRequests'])->name('password.requests');
-    Route::post('/yeu-cau-mat-khau/{id}/duyet', [UserManagementController::class, 'approvePasswordRequest'])->name('password.approve');
-    Route::delete('/yeu-cau-mat-khau/{id}', [UserManagementController::class, 'destroyPasswordRequest'])->name('password.destroy');
-
     // Khu vực CHỈ DÀNH RIÊNG CHO ADMIN GỐC (Subadmin bị chặn)
     Route::middleware('role:admin')->group(function () {
         // Quản lý tài khoản & Phân quyền (Admin, Subadmin, Thành viên)
@@ -123,5 +117,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin,subadmin
         // Cài đặt thông tin trang Liên hệ & Kết nối Hợp tác
         Route::get('/cai-dat-lien-he', [AdminController::class, 'contactSettings'])->name('contact.settings');
         Route::post('/cai-dat-lien-he', [AdminController::class, 'updateContactSettings'])->name('contact.update');
+
+        // Cài đặt Đăng nhập Google (OAuth 2.0) & Email SMTP gửi OTP
+        Route::get('/cai-dat-google', [AdminController::class, 'googleSettings'])->name('google.settings');
+        Route::post('/cai-dat-google', [AdminController::class, 'updateGoogleSettings'])->name('google.update');
+        Route::post('/cai-dat-email', [AdminController::class, 'updateMailSettings'])->name('mail.update');
+        Route::post('/cai-dat-email/gui-thu', [AdminController::class, 'testMailSettings'])->name('mail.test');
     });
 });

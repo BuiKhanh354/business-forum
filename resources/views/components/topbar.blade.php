@@ -31,10 +31,34 @@
 
     <!-- KHU VỰC THAO TÁC: DARK MODE, THÔNG BÁO & USER -->
     <div class="topbar-user-area">
-        <!-- Nút Dark Mode Median UI -->
-        <button type="button" class="median-icon-btn" id="themeToggleBtn" title="Chuyển chế độ Sáng / Tối">
-            <i class="fa-solid fa-moon"></i>
-        </button>
+        <!-- Nút & Menu chọn giao diện Sáng / Tối / Legacy Dark -->
+        <div class="topbar-theme-picker" id="topbarThemePicker">
+            <button type="button" class="median-icon-btn" id="themeToggleBtn" title="Chọn giao diện" aria-expanded="false">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+            <div class="theme-picker-dropdown" id="themePickerDropdown">
+                <button type="button" class="theme-picker-item" data-theme-choice="light">
+                    <i class="fa-solid fa-sun"></i>
+                    <span>Light</span>
+                </button>
+                <button type="button" class="theme-picker-item" data-theme-choice="dark">
+                    <i class="fa-solid fa-moon"></i>
+                    <span>Midnight</span>
+                </button>
+                <button type="button" class="theme-picker-item" data-theme-choice="legacy_dark">
+                    <i class="fa-solid fa-cloud-moon"></i>
+                    <span>Graphite</span>
+                </button>
+                <button type="button" class="theme-picker-item" data-theme-choice="vesper">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Vesper</span>
+                </button>
+                <button type="button" class="theme-picker-item" data-theme-choice="oled_dark">
+                    <i class="fa-solid fa-meteor"></i>
+                    <span>OLED Black</span>
+                </button>
+            </div>
+        </div>
 
         <!-- Nút & Trung tâm Thông báo Hệ thống Median UI (Chỉ hiển thị cho Admin và Subadmin) -->
         @auth
@@ -57,9 +81,14 @@
                         </h4>
                         <span class="notif-pill-count" id="notifPillCount">{{ $unreadNotifCount ?? 0 }} mới</span>
                     </div>
-                    <button type="button" class="btn-mark-all-read" id="btnMarkAllNotifsRead" title="Đánh dấu đã đọc">
-                        <i class="fa-solid fa-check-double"></i> Đã đọc
-                    </button>
+                    <div class="notif-header-actions">
+                        <button type="button" class="btn-mark-all-read" id="btnMarkAllNotifsRead" title="Đánh dấu đã đọc">
+                            <i class="fa-solid fa-check-double"></i> Đã đọc
+                        </button>
+                        <button type="button" class="btn-close-notif-popup" onclick="closeNotifPopup()" title="Đóng thông báo" aria-label="Đóng">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- BỘ LỌC THÔNG BÁO -->
@@ -76,16 +105,12 @@
                     <button type="button" class="notif-tab" data-filter="report">
                         Báo cáo @if(($unreadReportCount ?? 0) > 0)<span class="notif-tab-badge app-s-54" id="notifTabReportBadge">{{ $unreadReportCount }}</span>@endif
                     </button>
-                    <button type="button" class="notif-tab" data-filter="support">
-                        Cấp MK @if(($unreadSupportCount ?? 0) > 0)<span class="notif-tab-badge app-s-55" id="notifTabSupportBadge">{{ $unreadSupportCount }}</span>@endif
-                    </button>
                 </div>
 
                 <!-- DANH SÁCH CÁC THÔNG BÁO -->
                 <div class="notif-body-list" id="notifItemsList">
                     @php
                         $hasAnyNotif = (auth()->user()->isAdmin() && isset($latestProposals) && $latestProposals->count() > 0)
-                            || (isset($latestPasswordSupports) && $latestPasswordSupports->count() > 0)
                             || (isset($latestComments) && $latestComments->count() > 0)
                             || (isset($latestCommentReports) && $latestCommentReports->count() > 0);
                     @endphp
@@ -166,27 +191,6 @@
                                 </a>
                             @endforeach
                         @endif
-
-                        {{-- 4. Danh sách Yêu cầu cấp lại mật khẩu (Admin & Subadmin) --}}
-                        @if(isset($latestPasswordSupports))
-                            @foreach($latestPasswordSupports as $sp)
-                                <a href="{{ route('admin.password.requests') }}" class="notif-item notif-item-support {{ !$sp->is_read ? 'unread' : '' }}" data-notif-type="support" data-notif-id="{{ $sp->id }}" data-is-read="{{ $sp->is_read ? '1' : '0' }}">
-                                    <div class="notif-icon-circle app-s-58">
-                                        <i class="fa-solid fa-key"></i>
-                                    </div>
-                                    <div class="notif-item-info">
-                                        <div class="notif-item-top">
-                                            <span class="notif-item-author">{{ $sp->actor_name }}</span>
-                                            <span class="notif-item-badge app-s-59">Cấp MK</span>
-                                            <span class="notif-item-time">{{ $sp->created_at ? $sp->created_at->diffForHumans() : '' }}</span>
-                                        </div>
-                                        <div class="notif-item-content">
-                                            {{ \Illuminate\Support\Str::limit($sp->message, 75) }}
-                                        </div>
-                                    </div>
-                                </a>
-                            @endforeach
-                        @endif
                     @endif
                 </div>
 
@@ -226,14 +230,19 @@
                         </h4>
                         <span class="notif-pill-count">{{ $memberUnreadCount ?? 0 }} mới</span>
                     </div>
-                    @if(($memberUnreadCount ?? 0) > 0)
-                    <form class="app-s-61" action="{{ route('member.notifications.read') }}" method="POST">
-                        @csrf
-                        <button type="submit" class="btn-mark-all-read" title="Đánh dấu đã đọc">
-                            <i class="fa-solid fa-check-double"></i> Đã đọc
+                    <div class="notif-header-actions">
+                        @if(($memberUnreadCount ?? 0) > 0)
+                        <form class="app-s-61" action="{{ route('member.notifications.read') }}" method="POST">
+                            @csrf
+                            <button type="submit" class="btn-mark-all-read" title="Đánh dấu đã đọc">
+                                <i class="fa-solid fa-check-double"></i> Đã đọc
+                            </button>
+                        </form>
+                        @endif
+                        <button type="button" class="btn-close-notif-popup" onclick="closeNotifPopup()" title="Đóng thông báo" aria-label="Đóng">
+                            <i class="fa-solid fa-xmark"></i>
                         </button>
-                    </form>
-                    @endif
+                    </div>
                 </div>
 
                 <div class="notif-body-list app-s-62">
@@ -349,8 +358,9 @@
         </div>
 @else
         <div class="app-s-81">
-            <a class="app-s-82" href="{{ route('login') }}">Đăng nhập</a>
-            <a class="app-s-83" href="{{ route('register') }}">Đăng ký</a>
+            <a class="app-s-83 topbar-auth-single-btn" href="{{ route('login') }}">
+                <span>Đăng nhập / Đăng ký</span>
+            </a>
         </div>
         @endauth
     </div>

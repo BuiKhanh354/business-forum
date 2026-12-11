@@ -988,21 +988,3 @@
 .app-s-779 { background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 8px; padding: 1rem 1.5rem; display: flex; align-items: center; justify-content: space-between; margin-top: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.05); flex-wrap: wrap; gap: 0.75rem; }
 .app-s-780 { display: flex; align-items: center; gap: 0.5rem; font-size: 0.84rem; color: var(--text-muted); }
 .app-s-781 { background-color: var(--executive-blue); font-size: 0.9rem; padding: 0.65rem 1.75rem; border: none; border-radius: 6px; color: #ffffff; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25); }
-
-/* --- Wider breathable desktop layout --- */
-@media (min-width: 1025px) {
-  .main-content-scroll { max-width: 1480px; padding: 2rem 2.5rem; }
-  .forum-body-grid { grid-template-columns: minmax(0, 1fr) 320px; gap: 2.25rem; }
-}
-
-
-/* --- Comment replies collapse toggle --- */
-.replies-toggle-wrap { margin-top: 0.6rem; }
-.btn-toggle-replies { background: none; border: none; color: var(--executive-blue, #2563eb); font-size: 0.8rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.2rem 0; }
-.btn-toggle-replies:hover { text-decoration: underline; }
-
-
-/* --- Comment replies collapse toggle --- */
-.replies-toggle-wrap { margin-top: 0.6rem; }
-.btn-toggle-replies { background: none; border: none; color: var(--executive-blue, #2563eb); font-size: 0.8rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.2rem 0; }
-.btn-toggle-replies:hover { text-decoration: underline; }

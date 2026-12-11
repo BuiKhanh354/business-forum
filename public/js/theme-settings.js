@@ -270,10 +270,29 @@
                     o.style.borderColor = o === opt ? 'var(--executive-blue)' : '';
                 });
 
-                if (mode === 'dark') {
+                var variantMap = {
+                    legacy_dark: { attr: 'legacy', cls: 'theme-legacy-dark' },
+                    vesper: { attr: 'vesper', cls: 'theme-vesper-dark' },
+                    oled_dark: { attr: 'oled', cls: 'theme-oled-dark' }
+                };
+                document.documentElement.classList.remove('theme-legacy-dark', 'theme-vesper-dark', 'theme-oled-dark');
+                document.body.classList.remove('theme-legacy-dark', 'theme-vesper-dark', 'theme-oled-dark');
+
+                if (mode === 'dark' || variantMap[mode]) {
+                    localStorage.setItem('preferred-dark-mode', mode);
                     document.documentElement.setAttribute('data-theme', 'dark');
+                    document.documentElement.classList.add('theme-dark');
                     document.body.classList.add('theme-dark');
+                    if (variantMap[mode]) {
+                        document.documentElement.setAttribute('data-dark-variant', variantMap[mode].attr);
+                        document.documentElement.classList.add(variantMap[mode].cls);
+                        document.body.classList.add(variantMap[mode].cls);
+                    } else {
+                        document.documentElement.removeAttribute('data-dark-variant');
+                    }
                 } else {
+                    document.documentElement.removeAttribute('data-dark-variant');
+                    document.documentElement.classList.remove('theme-dark');
                     document.body.classList.remove('theme-dark');
                     const preset = document.getElementById('inputThemePreset').value;
                     if (preset && preset !== 'default' && preset !== 'custom') {
@@ -416,30 +435,72 @@
         }
 
         // Đồng bộ Color Pickers với Text Inputs
-        const bindColorPair = (pickerId, inputId, cssVar) => {
+        const ensureLightModeForCustomSurface = () => {
+            const modeInput = document.getElementById('inputThemeMode');
+            if (modeInput && modeInput.value !== 'light') {
+                const lightOpt = document.getElementById('modeLight');
+                if (lightOpt) lightOpt.click();
+            }
+        };
+
+        const bindColorPair = (pickerId, inputId, cssVar, switchToLightOnEdit = false) => {
             const picker = document.getElementById(pickerId);
             const input = document.getElementById(inputId);
             if (!picker || !input) return;
 
             picker.addEventListener('input', (e) => {
+                if (switchToLightOnEdit) ensureLightModeForCustomSurface();
                 input.value = e.target.value.toUpperCase();
-                if (cssVar) document.documentElement.style.setProperty(cssVar, e.target.value);
+                if (cssVar) document.documentElement.style.setProperty(cssVar, e.target.value, 'important');
             });
 
             input.addEventListener('input', (e) => {
                 const val = e.target.value.trim();
                 if (/^#?[0-9A-Fa-f]{6}$/.test(val)) {
+                    if (switchToLightOnEdit) ensureLightModeForCustomSurface();
                     const formatted = val.startsWith('#') ? val.toUpperCase() : '#' + val.toUpperCase();
                     picker.value = formatted;
-                    if (cssVar) document.documentElement.style.setProperty(cssVar, formatted);
+                    if (cssVar) document.documentElement.style.setProperty(cssVar, formatted, 'important');
                 }
             });
         };
 
         bindColorPair('pickerPrimary', 'inputPrimaryColor', '--executive-blue');
         bindColorPair('pickerAccent', 'inputAccentColor', '--gold-accent');
-        bindColorPair('pickerBg', 'inputBgColor', '--bg-app');
-        bindColorPair('pickerCard', 'inputCardColor', '--bg-card');
+        bindColorPair('pickerBg', 'inputBgColor', '--bg-app', true);
+        bindColorPair('pickerCard', 'inputCardColor', '--bg-card', true);
+        bindColorPair('pickerText', 'inputTextColor', '--text-title', true);
+
+        const pickerTextEl = document.getElementById('pickerText');
+        const inputTextEl = document.getElementById('inputTextColor');
+        const applyTextColorPreview = (val) => {
+            if (!/^#[0-9A-Fa-f]{6}$/.test(val)) return;
+            ensureLightModeForCustomSurface();
+            document.documentElement.style.setProperty('--text-title', val, 'important');
+            document.documentElement.style.setProperty('--text-body', val, 'important');
+            document.documentElement.style.setProperty('--obsidian', val, 'important');
+        };
+        if (pickerTextEl) pickerTextEl.addEventListener('input', (e) => applyTextColorPreview(e.target.value));
+        if (inputTextEl) inputTextEl.addEventListener('input', (e) => {
+            const v = e.target.value.trim();
+            if (/^#?[0-9A-Fa-f]{6}$/.test(v)) applyTextColorPreview(v.startsWith('#') ? v : '#' + v);
+        });
+
+        const selectSiteFont = document.getElementById('selectSiteFont');
+        const fontPreviewBox = document.getElementById('fontLivePreviewBox');
+        if (selectSiteFont) {
+            selectSiteFont.addEventListener('change', (e) => {
+                const fontName = e.target.value || 'Inter';
+                const fontStack = `'${fontName}', 'Inter', sans-serif`;
+                document.documentElement.style.setProperty('--font-family', fontStack);
+                document.body.style.fontFamily = fontStack;
+                if (fontPreviewBox) {
+                    fontPreviewBox.style.fontFamily = fontStack;
+                    const titleEl = fontPreviewBox.querySelector('.font-preview-title');
+                    if (titleEl) titleEl.textContent = 'Xem trước kiểu chữ: ' + fontName;
+                }
+            });
+        }
 
         // Tự động khôi phục tab đang mở từ localStorage (ngăn tải lại trang bị chuyển sang tab khác)
         try {
@@ -462,6 +523,10 @@
                 }
 
                 const formData = new FormData(themeForm);
+                const chosenMode = document.getElementById('inputThemeMode')?.value;
+                if (chosenMode) {
+                    localStorage.setItem('site-mode', chosenMode);
+                }
 
                 fetch(themeForm.action, {
                     method: 'POST',

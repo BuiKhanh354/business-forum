@@ -306,9 +306,10 @@
                 </div>
                 @endif
 
-                <!-- Footer bài: Thích, Bình luận, Chia sẻ, Đọc tiếp chuẩn Blog -->
+                <!-- Footer bài: Thích, Bình luận, Lưu, Chia sẻ, Đọc tiếp chuẩn Blog -->
                 @php
                   $isPostLiked = in_array($post->id, session('liked_posts', []));
+                  $isPostBookmarked = in_array($post->id, $bookmarkedPostIds ?? []);
                 @endphp
                 <div class="post-footer-row app-s-286">
                   <div class="app-s-2">
@@ -320,6 +321,15 @@
                       <i class="fa-regular fa-comment"></i>
                       <span>{{ $post->comments_count ?? 0 }}</span>
                     </a>
+                    @auth
+                    <button type="button" class="post-meta-btn bookmark-icon-btn {{ $isPostBookmarked ? 'saved' : '' }}" onclick="togglePostBookmark({{ $post->id }}, this)" title="{{ $isPostBookmarked ? 'Bỏ lưu bài viết' : 'Lưu bài viết' }}">
+                      <i class="{{ $isPostBookmarked ? 'fa-solid' : 'fa-regular' }} fa-bookmark"></i>
+                    </button>
+                    @else
+                    <a href="{{ route('login') }}" class="post-meta-btn bookmark-icon-btn" title="Đăng nhập để lưu bài viết">
+                      <i class="fa-regular fa-bookmark"></i>
+                    </a>
+                    @endauth
                     <button type="button" class="post-meta-btn" onclick="copyPostShareLink(window.location.origin + '{{ route('post.detail', $post->id, false) }}')" title="Chia sẻ bài viết">
                       <i class="fa-solid fa-share-nodes"></i>
                     </button>

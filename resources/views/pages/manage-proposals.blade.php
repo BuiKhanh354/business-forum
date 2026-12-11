@@ -58,7 +58,7 @@
   </div>
 
   <!-- BẢNG DANH SÁCH ĐỀ XUẤT HỢP TÁC -->
-  <div class="widget-card app-s-356">
+  <div class="widget-card app-s-356" id="adminProposalsContainer">
     <!-- TIÊU ĐỀ KHỐI + TỔNG SỐ -->
     <div class="app-s-357">
       <div>
@@ -72,31 +72,20 @@
 
     <!-- BỘ LỌC TÌM KIẾM & PHÂN LOẠI -->
     <form class="app-s-361" method="GET" action="{{ route('admin.proposals.index') }}" id="filterProposalsForm">
-      <!-- Hàng 1: Tìm kiếm từ khóa + Lọc Mục đích -->
-      <div class="app-s-430">
+      <input type="hidden" name="purpose" id="proposalPurposeInput" value="{{ request('purpose', 'all') }}">
+
+      <!-- Hàng 1: Tìm kiếm từ khóa + Nút lọc & Thư gắn sao -->
+      <div class="proposal-search-row">
         <div class="app-s-362">
           <input class="app-s-431" type="text" name="keyword" value="{{ request('keyword') }}" placeholder="Tìm theo tên người gửi, email, số điện thoại, công ty, tiêu đề thư ngỏ...">
           <i class="fa-solid fa-magnifying-glass app-s-364"></i>
-        </div>
-
-        <div>
-          <select class="app-s-432" name="purpose" onchange="document.getElementById('filterProposalsForm').submit()">
-            <option value="all">-- Tất cả mục đích kết nối --</option>
-            <option value="Tin nhắn / Thư ngỏ riêng cho Founder" {{ request('purpose') === 'Tin nhắn / Thư ngỏ riêng cho Founder' ? 'selected' : '' }}>✉️ Tin nhắn riêng cho Founder</option>
-            <option value="Hợp tác nội dung & Bài viết chuyên sâu" {{ request('purpose') === 'Hợp tác nội dung & Bài viết chuyên sâu' ? 'selected' : '' }}>Hợp tác nội dung chuyên sâu</option>
-            <option value="Mời diễn giả / Cố vấn kinh tế" {{ request('purpose') === 'Mời diễn giả / Cố vấn kinh tế' ? 'selected' : '' }}>Mời Diễn giả / Cố vấn</option>
-            <option value="Tài trợ Hội thảo / Sự kiện doanh nghiệp" {{ request('purpose') === 'Tài trợ Hội thảo / Sự kiện doanh nghiệp' ? 'selected' : '' }}>Tài trợ Hội thảo / Sự kiện</option>
-            <option value="Giới thiệu cơ hội đầu tư & Dòng vốn" {{ request('purpose') === 'Giới thiệu cơ hội đầu tư & Dòng vốn' ? 'selected' : '' }}>Cơ hội Đầu tư & Dòng vốn</option>
-            <option value="Góp ý xây dựng diễn đàn" {{ request('purpose') === 'Góp ý xây dựng diễn đàn' ? 'selected' : '' }}>Góp ý xây dựng diễn đàn</option>
-            <option value="Khác" {{ request('purpose') === 'Khác' ? 'selected' : '' }}>Khác</option>
-          </select>
         </div>
 
         <div class="app-s-433">
           <button type="submit" class="cat-pill active app-s-434">
             <i class="fa-solid fa-filter"></i> Lọc dữ liệu
           </button>
-          <a href="{{ route('admin.proposals.index', array_merge(request()->except(['starred', 'page']), ['starred' => request('starred') === '1' ? null : '1'])) }}" class="cat-pill {{ request('starred') === '1' ? 'active' : '' }}" style="text-decoration: none; font-size: 0.84rem; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.55rem 0.85rem;">
+          <a href="{{ route('admin.proposals.index', array_merge(request()->except(['starred', 'page']), ['starred' => request('starred') === '1' ? null : '1'])) }}" class="cat-pill {{ request('starred') === '1' ? 'active' : '' }}" style="text-decoration: none; font-size: 0.84rem; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.5rem 0.9rem;">
             <i class="fa-solid fa-star" style="color: {{ request('starred') === '1' ? '#f59e0b' : '#94a3b8' }};"></i>
             <span>{{ request('starred') === '1' ? 'Đang lọc: Gắn sao' : 'Thư gắn sao' }}</span>
           </a>
@@ -107,140 +96,136 @@
           @endif
         </div>
       </div>
+
+      <!-- Hàng 2: Danh mục mục đích kết nối (Thoáng đãng, dễ bấm) -->
+      @php
+        $activePurpose = request('purpose', 'all');
+        $purposeItems = [
+          'all' => 'Tất cả mục đích',
+          'Tin nhắn / Thư ngỏ riêng cho Founder' => 'Tin nhắn riêng cho Founder',
+          'Hợp tác nội dung & Bài viết chuyên sâu' => 'Hợp tác nội dung',
+          'Mời diễn giả / Cố vấn kinh tế' => 'Diễn giả / Cố vấn',
+          'Tài trợ Hội thảo / Sự kiện doanh nghiệp' => 'Tài trợ Sự kiện',
+          'Giới thiệu cơ hội đầu tư & Dòng vốn' => 'Đầu tư & Dòng vốn',
+          'Góp ý xây dựng diễn đàn' => 'Góp ý diễn đàn',
+          'Khác' => 'Khác',
+        ];
+      @endphp
+      <div class="proposal-purpose-box">
+        <span class="comment-filter-label"><i class="fa-solid fa-tags"></i> Danh mục mục đích gửi</span>
+        <div class="proposal-purpose-pills">
+          @foreach($purposeItems as $pVal => $pLabel)
+            <a href="{{ route('admin.proposals.index', array_merge(request()->except(['purpose', 'page']), $pVal === 'all' ? [] : ['purpose' => $pVal])) }}"
+               class="cat-pill {{ $activePurpose === $pVal ? 'active' : '' }}">
+              {{ $pLabel }}
+            </a>
+          @endforeach
+        </div>
+      </div>
     </form>
 
-    <!-- BẢNG DỮ LIỆU ĐỀ XUẤT -->
-    <div class="app-s-126">
-      <table class="app-s-369">
-        <thead>
-          <tr class="app-s-370">
-            <th class="app-s-436">⭐</th>
-            <th class="app-s-437">NGƯỜI GỬI & DOANH NGHIỆP</th>
-            <th class="app-s-438">MỤC ĐÍCH & TIÊU ĐỀ THƯ NGỎ</th>
-            <th class="app-s-371">ĐÍNH KÈM HỒ SƠ</th>
-            <th class="app-s-439">THAO TÁC</th>
-          </tr>
-        </thead>
-        <tbody>
-          @forelse($proposals as $item)
-            <tr class="proposal-table-row" data-proposal-id="{{ $item->id }}">
-              <!-- Đánh dấu sao -->
-              <td class="app-s-440">
-                <form action="{{ route('admin.proposals.star', $item->id) }}" method="POST" style="margin: 0;">
-                  @csrf
-                  @method('PATCH')
-                  <button type="submit" class="btn-star-trigger" title="{{ $item->is_starred ? 'Bỏ gắn sao' : 'Gắn sao ưu tiên' }}" style="background: none; border: none; cursor: pointer; padding: 4px; font-size: 1rem; color: {{ $item->is_starred ? '#f59e0b' : '#cbd5e1' }}; transition: transform 0.15s ease;">
-                    <i class="{{ $item->is_starred ? 'fa-solid' : 'fa-regular' }} fa-star"></i>
-                  </button>
-                </form>
-              </td>
+    <!-- DANH SÁCH HỒ SƠ & THƯ NGỎ DẠNG THẺ THOÁNG RỘNG -->
+    <div class="proposal-inbox-list" id="proposalsManageList">
+      @forelse($proposals as $item)
+        <article class="proposal-card-item proposal-table-row" data-proposal-id="{{ $item->id }}">
+          <!-- Hàng 1: Người gửi, Mục đích, Thời gian & Thao tác -->
+          <div class="proposal-card-top">
+            <div class="proposal-card-sender-wrap">
+              <form action="{{ route('admin.proposals.star', $item->id) }}" method="POST" style="margin: 0;">
+                @csrf
+                @method('PATCH')
+                <button type="submit" class="btn-star-trigger proposal-star-btn" title="{{ $item->is_starred ? 'Bỏ gắn sao' : 'Gắn sao ưu tiên' }}" style="color: {{ $item->is_starred ? '#f59e0b' : '#cbd5e1' }};">
+                  <i class="{{ $item->is_starred ? 'fa-solid' : 'fa-regular' }} fa-star"></i>
+                </button>
+              </form>
 
-              <!-- Người gửi & Doanh nghiệp -->
-              <td class="app-s-441">
-                <div class="app-s-442">
-                  {{ $item->name }}
+              <div class="proposal-sender-meta">
+                <div class="proposal-sender-name-row">
+                  <span class="proposal-sender-name">{{ $item->name }}</span>
+                  @if($item->role)
+                    <span class="proposal-role-tag">{{ $item->role }}</span>
+                  @endif
+                  @if($item->company)
+                    <span class="app-s-445">{{ $item->company }}</span>
+                  @endif
                 </div>
-                @if($item->company || $item->role)
-                  <div class="app-s-443">
-                    @if($item->role)
-                      <span class="app-s-444">{{ $item->role }}</span>
-                    @endif
-                    @if($item->role && $item->company) &bull; @endif
-                    @if($item->company)
-                      <span class="app-s-445">{{ $item->company }}</span>
-                    @endif
-                  </div>
-                @endif
-                <div class="app-s-446">
-                  <a href="mailto:{{ $item->email }}" style="color: var(--text-muted); text-decoration: none; display: flex; align-items: center; gap: 0.35rem;" title="Gửi email cho đối tác">
+                <div class="proposal-contact-row">
+                  <a href="mailto:{{ $item->email }}" title="Gửi email cho đối tác">
                     <i class="fa-regular fa-envelope app-s-447"></i> {{ $item->email }}
                   </a>
-                  <a href="tel:{{ $item->phone }}" style="color: var(--text-muted); text-decoration: none; display: flex; align-items: center; gap: 0.35rem;" title="Gọi điện / Zalo">
+                  <a href="tel:{{ $item->phone }}" title="Gọi điện / Zalo">
                     <i class="fa-solid fa-phone app-s-448"></i> {{ $item->phone }}
                   </a>
+                  <span class="proposal-time-dot">&bull;</span>
+                  <span class="app-s-452">{{ $item->created_at->diffForHumans() }}</span>
                 </div>
-              </td>
+              </div>
+            </div>
 
-              <!-- Mục đích & Tiêu đề thư ngỏ -->
-              <td class="app-s-441">
-                <div class="app-s-449">
-                  <span class="app-s-450">
-                    <i class="fa-solid fa-tag app-s-451"></i> {{ $item->purpose }}
-                  </span>
-                  <span class="app-s-452">
-                    {{ $item->created_at->diffForHumans() }}
-                  </span>
-                </div>
-                <div class="app-s-453">
-                  {{ $item->subject }}
-                </div>
-                <div class="app-s-454">
-                  {{ $item->message }}
-                </div>
-                @if($item->admin_notes)
-                  <div class="proposal-admin-notes-badge app-s-455">
-                    <strong>Ghi chú:</strong> <span>{{ Str::limit($item->admin_notes, 80) }}</span>
-                  </div>
+            <div class="app-s-462">
+              <button type="button" class="cat-pill app-s-463" onclick="openProposalModal({{ json_encode($item) }})" title="Xem toàn văn thư ngỏ">
+                <i class="fa-regular fa-eye"></i> Chi tiết
+              </button>
+              <button type="button" class="cat-pill btn-delete-proposal-trigger proposal-delete-btn"
+                onclick="openDeleteProposalModal(this)"
+                data-id="{{ $item->id }}"
+                data-sender="{{ $item->name }}"
+                data-company="{{ $item->company ?? '' }}"
+                data-subject="{{ $item->subject }}"
+                data-purpose="{{ $item->purpose }}"
+                data-delete-url="{{ route('admin.proposals.destroy', $item->id) }}"
+                title="Xóa đề xuất">
+                <i class="fa-regular fa-trash-can"></i> Xóa
+              </button>
+            </div>
+          </div>
+
+          <!-- Hàng 2: Mục đích, Tiêu đề & Nội dung thư ngỏ -->
+          <div class="proposal-card-body">
+            <div class="app-s-449">
+              <span class="app-s-450">
+                <i class="fa-solid fa-tag app-s-451"></i> {{ $item->purpose }}
+              </span>
+            </div>
+            <div class="proposal-card-subject">{{ $item->subject }}</div>
+            <div class="proposal-card-message">{{ $item->message }}</div>
+
+            @if($item->admin_notes)
+              <div class="proposal-admin-notes-badge app-s-455">
+                <strong>Ghi chú Admin:</strong> <span>{{ Str::limit($item->admin_notes, 140) }}</span>
+              </div>
+            @endif
+          </div>
+
+          <!-- Hàng 3: Tài liệu đính kèm -->
+          <div class="proposal-card-footer">
+            @if($item->attachment)
+              @php
+                $fileInfo = $item->file_icon_info;
+                $fileSize = $item->file_size_formatted;
+              @endphp
+              <a href="{{ route('admin.proposals.download', $item->id) }}" class="cat-pill proposal-attachment-pill" style="color: {{ $fileInfo['color'] }}; background: {{ $fileInfo['bg'] }}; border-color: {{ $fileInfo['color'] }}40;" title="Bấm để tải về: {{ $item->attachment_name }}">
+                <i class="{{ $fileInfo['icon'] }} app-s-456"></i>
+                <span class="proposal-attachment-name">{{ $item->attachment_name ?? 'Tải file đính kèm' }}</span>
+                @if($fileSize)
+                  <span class="app-s-458">({{ $fileSize }})</span>
                 @endif
-              </td>
-
-              <!-- Đính kèm hồ sơ -->
-              <td class="app-s-441">
-                @if($item->attachment)
-                  @php
-                    $fileInfo = $item->file_icon_info;
-                    $fileSize = $item->file_size_formatted;
-                  @endphp
-                  <a href="{{ route('admin.proposals.download', $item->id) }}" class="cat-pill" style="font-size: 0.74rem; padding: 0.35rem 0.65rem; display: inline-flex; align-items: center; gap: 0.4rem; text-decoration: none; color: {{ $fileInfo['color'] }}; background: {{ $fileInfo['bg'] }}; border: 1px solid {{ $fileInfo['color'] }}40; border-radius: 6px; font-weight: 700; transition: all 0.2s ease;" title="Bấm để tải về: {{ $item->attachment_name }}">
-                    <i class="{{ $fileInfo['icon'] }} app-s-456"></i>
-                    <span class="app-s-457">{{ $item->attachment_name ?? 'Tải file' }}</span>
-                    @if($fileSize)
-                      <span class="app-s-458">({{ $fileSize }})</span>
-                    @endif
-                    <i class="fa-solid fa-download app-s-459"></i>
-                  </a>
-                @else
-                  <span class="app-s-460">Không có file</span>
-                @endif
-              </td>
-
-              <!-- Thao tác -->
-              <td class="app-s-461">
-                <div class="app-s-462">
-                  <!-- Nút xem chi tiết modal -->
-                  <button type="button" class="cat-pill app-s-463" onclick="openProposalModal({{ json_encode($item) }})" title="Xem toàn văn thư ngỏ">
-                    <i class="fa-regular fa-eye"></i> Chi tiết
-                  </button>
-
-                  <!-- Nút xóa: Mở Popup Modal Xác nhận -->
-                  <button type="button" class="cat-pill btn-delete-proposal-trigger"
-                    onclick="openDeleteProposalModal(this)"
-                    data-id="{{ $item->id }}"
-                    data-sender="{{ $item->name }}"
-                    data-company="{{ $item->company ?? '' }}"
-                    data-subject="{{ $item->subject }}"
-                    data-purpose="{{ $item->purpose }}"
-                    data-delete-url="{{ route('admin.proposals.destroy', $item->id) }}"
-                    style="font-size: 0.78rem; padding: 0.35rem 0.55rem; background: #fff; border-color: #fecaca; color: #ef4444; cursor: pointer; border-radius: 5px;"
-                    title="Xóa đề xuất">
-                    <i class="fa-regular fa-trash-can"></i>
-                  </button>
-                </div>
-              </td>
-            </tr>
-          @empty
-            <tr>
-              <td class="app-s-464" colspan="5">
-                <div class="app-s-465">
-                  <i class="fa-solid fa-inbox"></i>
-                </div>
-                <div class="app-s-466">Chưa có đề xuất hoặc thư ngỏ nào phù hợp</div>
-                <p class="app-s-467">Khi đối tác gửi thư ngỏ qua trang Liên hệ, toàn bộ thông tin sẽ được hiển thị và cập nhật thời gian thực tại đây.</p>
-              </td>
-            </tr>
-          @endforelse
-        </tbody>
-      </table>
+                <i class="fa-solid fa-download app-s-459"></i>
+              </a>
+            @else
+              <span class="app-s-460"><i class="fa-regular fa-file"></i> Không có file đính kèm</span>
+            @endif
+          </div>
+        </article>
+      @empty
+        <div class="app-s-464">
+          <div class="app-s-465">
+            <i class="fa-solid fa-inbox"></i>
+          </div>
+          <div class="app-s-466">Chưa có đề xuất hoặc thư ngỏ nào phù hợp</div>
+          <p class="app-s-467">Khi đối tác gửi thư ngỏ qua trang Liên hệ, toàn bộ thông tin sẽ được hiển thị và cập nhật thời gian thực tại đây.</p>
+        </div>
+      @endforelse
     </div>
 
     <!-- PHÂN TRANG ĐỀ XUẤT CHUẨN MEDIAN UI -->

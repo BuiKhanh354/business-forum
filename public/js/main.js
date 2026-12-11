@@ -45,31 +45,58 @@ document.addEventListener('click', function (e) {
   }
 });
 
-// Hàm đổi theme giao diện Sáng / Tối toàn hệ thống
-window.toggleSiteTheme = function () {
-  const isCurrentlyDark = document.documentElement.getAttribute('data-theme') === 'dark' || (document.body && document.body.classList.contains('theme-dark'));
-  const targetMode = isCurrentlyDark ? 'light' : 'dark';
+// Hàm áp dụng giao diện theo mode: 'light' | 'dark' | 'legacy_dark' | 'vesper' | 'oled_dark'
+window.setSiteTheme = function (targetMode, skipSync) {
+  const variantMap = {
+    legacy_dark: { attr: 'legacy', cls: 'theme-legacy-dark', icon: 'fa-solid fa-cloud-moon' },
+    vesper: { attr: 'vesper', cls: 'theme-vesper-dark', icon: 'fa-solid fa-wand-magic-sparkles' },
+    oled_dark: { attr: 'oled', cls: 'theme-oled-dark', icon: 'fa-solid fa-meteor' }
+  };
+  if (targetMode !== 'dark' && !variantMap[targetMode]) {
+    targetMode = 'light';
+  }
+
+  document.documentElement.classList.remove('theme-legacy-dark', 'theme-vesper-dark', 'theme-oled-dark');
+  if (document.body) {
+    document.body.classList.remove('theme-legacy-dark', 'theme-vesper-dark', 'theme-oled-dark');
+  }
 
   if (targetMode === 'light') {
     document.documentElement.removeAttribute('data-theme');
+    document.documentElement.removeAttribute('data-dark-variant');
+    document.documentElement.classList.remove('theme-dark');
     if (document.body) document.body.classList.remove('theme-dark');
     localStorage.setItem('site-mode', 'light');
   } else {
+    localStorage.setItem('preferred-dark-mode', targetMode);
     document.documentElement.setAttribute('data-theme', 'dark');
-    if (document.body) document.body.classList.add('theme-dark');
+    document.documentElement.classList.add('theme-dark');
+    if (variantMap[targetMode]) {
+      document.documentElement.setAttribute('data-dark-variant', variantMap[targetMode].attr);
+      document.documentElement.classList.add(variantMap[targetMode].cls);
+      if (document.body) document.body.classList.add('theme-dark', variantMap[targetMode].cls);
+    } else {
+      document.documentElement.removeAttribute('data-dark-variant');
+      if (document.body) document.body.classList.add('theme-dark');
+    }
     document.documentElement.style.removeProperty('--bg-app');
     document.documentElement.style.removeProperty('--bg-card');
-    localStorage.setItem('site-mode', 'dark');
+    localStorage.setItem('site-mode', targetMode);
   }
 
-  // Cập nhật icon trên tất cả nút bấm
-  const isDarkNow = targetMode === 'dark';
+  // Cập nhật icon nút và trạng thái active trong menu chọn giao diện
+  const iconClass = variantMap[targetMode]
+    ? variantMap[targetMode].icon
+    : (targetMode === 'dark' ? 'fa-solid fa-moon' : 'fa-solid fa-sun');
   document.querySelectorAll('#themeToggleBtn, #mobileThemeToggleBtn').forEach(function (btn) {
     const icon = btn.querySelector('i');
-    if (icon) {
-      icon.className = isDarkNow ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
-    }
+    if (icon) icon.className = iconClass;
   });
+  document.querySelectorAll('.theme-picker-item[data-theme-choice]').forEach(function (item) {
+    item.classList.toggle('active', item.getAttribute('data-theme-choice') === targetMode);
+  });
+
+  if (skipSync) return;
 
   // Đồng bộ với session và database
   const csrfMeta = document.querySelector('meta[name="csrf-token"]');
@@ -86,29 +113,79 @@ window.toggleSiteTheme = function () {
   }).catch(function () {});
 };
 
+window.toggleSiteTheme = function () {
+  const isCurrentlyDark = document.documentElement.getAttribute('data-theme') === 'dark' || (document.body && document.body.classList.contains('theme-dark'));
+  const variant = document.documentElement.getAttribute('data-dark-variant');
+  if (isCurrentlyDark) {
+    localStorage.setItem('preferred-dark-mode', variant === 'vesper' ? 'vesper' : (variant === 'legacy' ? 'legacy_dark' : (variant === 'oled' ? 'oled_dark' : 'dark')));
+  }
+  const savedPref = localStorage.getItem('preferred-dark-mode');
+  const preferredDark = (savedPref === 'vesper' || savedPref === 'legacy_dark' || savedPref === 'oled_dark') ? savedPref : 'dark';
+  window.setSiteTheme(isCurrentlyDark ? 'light' : preferredDark);
+};
+
 // Khởi tạo các sự kiện giao diện khi DOM sẵn sàng
 document.addEventListener('DOMContentLoaded', function () {
-  // 0. Chuyển đổi giao diện Sáng / Tối (Đồng bộ LocalStorage & Database không bị quay lại Dark)
+  // 0. Chuyển đổi giao diện Sáng / Tối / Tối Than Chì / Tối Hổ Phách / Tối Đen Tuyền trên Topbar
   const themeToggleBtn = document.getElementById('themeToggleBtn');
   const mobileThemeToggleBtn = document.getElementById('mobileThemeToggleBtn');
+  const themePickerDropdown = document.getElementById('themePickerDropdown');
 
   const savedSiteMode = localStorage.getItem('site-mode');
-  const isDarkInitial = savedSiteMode === 'dark' || (savedSiteMode !== 'light' && (document.documentElement.getAttribute('data-theme') === 'dark' || document.body.classList.contains('theme-dark')));
-  
-  // Cập nhật trạng thái icon ban đầu
+  let initialMode = 'light';
+  if (savedSiteMode === 'oled_dark' || (!savedSiteMode && (document.documentElement.getAttribute('data-dark-variant') === 'oled' || document.body.classList.contains('theme-oled-dark')))) {
+    initialMode = 'oled_dark';
+  } else if (savedSiteMode === 'vesper' || (!savedSiteMode && (document.documentElement.getAttribute('data-dark-variant') === 'vesper' || document.body.classList.contains('theme-vesper-dark')))) {
+    initialMode = 'vesper';
+  } else if (savedSiteMode === 'legacy_dark' || (!savedSiteMode && (document.documentElement.getAttribute('data-dark-variant') === 'legacy' || document.body.classList.contains('theme-legacy-dark')))) {
+    initialMode = 'legacy_dark';
+  } else if (savedSiteMode === 'dark' || (savedSiteMode !== 'light' && (document.documentElement.getAttribute('data-theme') === 'dark' || document.body.classList.contains('theme-dark')))) {
+    initialMode = 'dark';
+  }
+
+  const initialIconClass = initialMode === 'oled_dark'
+    ? 'fa-solid fa-meteor'
+    : (initialMode === 'vesper'
+      ? 'fa-solid fa-wand-magic-sparkles'
+      : (initialMode === 'legacy_dark'
+        ? 'fa-solid fa-cloud-moon'
+        : (initialMode === 'dark' ? 'fa-solid fa-moon' : 'fa-solid fa-sun')));
   document.querySelectorAll('#themeToggleBtn, #mobileThemeToggleBtn').forEach(function (btn) {
     const icon = btn.querySelector('i');
-    if (icon) {
-      icon.className = isDarkInitial ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
-    }
+    if (icon) icon.className = initialIconClass;
+  });
+  document.querySelectorAll('.theme-picker-item[data-theme-choice]').forEach(function (item) {
+    item.classList.toggle('active', item.getAttribute('data-theme-choice') === initialMode);
+    item.addEventListener('click', function (e) {
+      e.stopPropagation();
+      const chosenMode = item.getAttribute('data-theme-choice');
+      window.setSiteTheme(chosenMode);
+      if (themePickerDropdown) themePickerDropdown.classList.remove('open');
+      if (themeToggleBtn) themeToggleBtn.setAttribute('aria-expanded', 'false');
+    });
   });
 
   if (themeToggleBtn) {
     themeToggleBtn.onclick = function (e) {
       e.preventDefault();
-      window.toggleSiteTheme();
+      e.stopPropagation();
+      if (themePickerDropdown) {
+        const isOpen = themePickerDropdown.classList.toggle('open');
+        themeToggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      } else {
+        window.toggleSiteTheme();
+      }
     };
   }
+  document.addEventListener('click', function (e) {
+    if (themePickerDropdown && themePickerDropdown.classList.contains('open')) {
+      const wrapper = document.getElementById('topbarThemePicker');
+      if (wrapper && !wrapper.contains(e.target)) {
+        themePickerDropdown.classList.remove('open');
+        if (themeToggleBtn) themeToggleBtn.setAttribute('aria-expanded', 'false');
+      }
+    }
+  });
   if (mobileThemeToggleBtn) {
     mobileThemeToggleBtn.onclick = function (e) {
       e.preventDefault();
@@ -489,38 +566,58 @@ document.addEventListener('DOMContentLoaded', function () {
 
   if (!notifBtn || !notifDropdown) return;
 
-  // 1. Mở / Đóng dropdown thông báo khi bấm nút chuông
+  function ensureNotifBackdrop() {
+    let bd = document.getElementById('notifModalBackdrop');
+    if (!bd) {
+      bd = document.createElement('div');
+      bd.id = 'notifModalBackdrop';
+      bd.className = 'notif-modal-backdrop';
+      document.body.appendChild(bd);
+    }
+    return bd;
+  }
+
+  function closeAdminNotif() {
+    notifDropdown.style.display = 'none';
+    notifBtn.setAttribute('aria-expanded', 'false');
+    const bd = document.getElementById('notifModalBackdrop');
+    if (bd) bd.classList.remove('open');
+  }
+
+  // 1. Mở / Đóng popup thông báo ở giữa màn hình khi bấm nút chuông
   notifBtn.addEventListener('click', function (e) {
     e.preventDefault();
     e.stopPropagation();
     const isShown = notifDropdown.style.display === 'block';
     if (isShown) {
-      notifDropdown.style.display = 'none';
-      notifBtn.setAttribute('aria-expanded', 'false');
+      closeAdminNotif();
     } else {
+      const bd = ensureNotifBackdrop();
+      bd.classList.add('open');
+      if (notifDropdown.parentElement !== document.body) {
+        document.body.appendChild(notifDropdown);
+      }
       notifDropdown.style.display = 'block';
       notifBtn.setAttribute('aria-expanded', 'true');
     }
   });
 
-  // Ngăn chặn sự kiện click bên trong dropdown làm đóng menu
+  // Ngăn chặn sự kiện click bên trong popup làm đóng
   notifDropdown.addEventListener('click', function (e) {
     e.stopPropagation();
   });
 
-  // Đóng khi click ngoài
+  // Đóng khi click ngoài hoặc click backdrop
   document.addEventListener('click', function (e) {
     if (!notifDropdown.contains(e.target) && !notifBtn.contains(e.target)) {
-      notifDropdown.style.display = 'none';
-      notifBtn.setAttribute('aria-expanded', 'false');
+      closeAdminNotif();
     }
   });
 
   // Đóng khi nhấn phím Escape
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && notifDropdown.style.display === 'block') {
-      notifDropdown.style.display = 'none';
-      notifBtn.setAttribute('aria-expanded', 'false');
+      closeAdminNotif();
     }
   });
 

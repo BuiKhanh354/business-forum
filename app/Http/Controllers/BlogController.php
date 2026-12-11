@@ -50,19 +50,31 @@ class BlogController extends Controller
         }
 
         $posts = $query->paginate(30)->withQueryString();
-        $totalPublishedPosts = Post::where('is_published', true)->count();
+        $totalPublishedPosts = \Illuminate\Support\Facades\Cache::remember('home_total_published_posts', 60, function () {
+            return Post::where('is_published', true)->count();
+        });
 
         // Lấy danh sách các bài viết nổi bật: lấy theo lượt tim nhiều nhất (likes_count), tối đa 5 bài
-        $featuredPosts = Post::where('is_published', true)
-            ->orderBy('likes_count', 'desc')
-            ->orderBy('views_count', 'desc')
-            ->orderBy('id', 'desc')
-            ->take(5)
-            ->get();
+        $featuredPosts = \Illuminate\Support\Facades\Cache::remember('home_featured_posts', 60, function () {
+            return Post::select(['id', 'category_id', 'title', 'cover_image', 'likes_count', 'views_count', 'created_at'])
+                ->where('is_published', true)
+                ->orderBy('likes_count', 'desc')
+                ->orderBy('views_count', 'desc')
+                ->orderBy('id', 'desc')
+                ->take(5)
+                ->get();
+        });
 
         $trendingPosts = $featuredPosts;
 
-        return view('pages.home', compact('posts', 'featuredPosts', 'trendingPosts', 'totalPublishedPosts', 'currentSort'));
+        $bookmarkedPostIds = [];
+        if (\Illuminate\Support\Facades\Auth::check()) {
+            $bookmarkedPostIds = \App\Models\Bookmark::where('user_id', \Illuminate\Support\Facades\Auth::id())
+                ->pluck('post_id')
+                ->toArray();
+        }
+
+        return view('pages.home', compact('posts', 'featuredPosts', 'trendingPosts', 'totalPublishedPosts', 'currentSort', 'bookmarkedPostIds'));
     }
 
     /**
@@ -113,6 +125,11 @@ class BlogController extends Controller
      */
     public function storeComment(Request $request, $id)
     {
+        $authUser = \Illuminate\Support\Facades\Auth::user();
+        if (!$authUser) {
+            return redirect()->route('login')->with('error', 'Vui lòng đăng nhập để bình luận bài viết.');
+        }
+
         $post = Post::findOrFail($id);
 
         $request->validate([
@@ -496,9 +513,21 @@ class BlogController extends Controller
      */
     public function reportComment(Request $request, $id)
     {
+        $request->validate([
+            'reason'        => 'required|string|max:150',
+            'custom_reason' => 'nullable|string|max:300',
+        ]);
+
         $comment = \App\Models\Comment::findOrFail($id);
         $user = auth()->user();
         $reason = trim((string) $request->input('reason', 'Nội dung không phù hợp / Spam'));
+        if ($reason === 'Khác') {
+            $customReason = trim((string) $request->input('custom_reason', ''));
+            if ($customReason === '') {
+                return redirect()->back()->with('error', 'Vui lòng nhập nội dung lý do báo cáo cụ thể.');
+            }
+            $reason = 'Khác: ' . $customReason;
+        }
 
         $comment->is_reported = true;
         $comment->report_reason = $reason;

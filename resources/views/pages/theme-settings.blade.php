@@ -86,21 +86,40 @@
                     Chọn giao diện mặc định cho website của bạn: Chế độ Sáng hoặc Chế độ Tối, áp dụng đồng bộ cho toàn bộ độc giả và trang quản trị.
                 </p>
 
-                <div class="theme-mode-grid app-s-710">
+                <div class="theme-mode-grid theme-mode-grid-3 app-s-710">
                     <div class="theme-mode-option {{ ($settings['theme_mode'] ?? 'light') === 'light' ? 'active' : '' }} app-s-711" id="modeLight" data-mode="light">
                         <div class="app-s-712">
                             <i class="fa-solid fa-sun app-s-713"></i>
-                            <div class="app-s-714">Giao diện Sáng</div>
+                            <div class="app-s-714">Light</div>
                         </div>
-                        <div class="text-muted app-s-715">Nền trắng ngà cao cấp, tương phản cao, tối ưu đọc tin tức và đối thoại doanh nghiệp ban ngày.</div>
                     </div>
 
                     <div class="theme-mode-option {{ ($settings['theme_mode'] ?? '') === 'dark' ? 'active' : '' }} app-s-711" id="modeDark" data-mode="dark">
                         <div class="app-s-712">
                             <i class="fa-solid fa-moon app-s-716"></i>
-                            <div class="app-s-714">Giao diện Tối</div>
+                            <div class="app-s-714">Midnight</div>
                         </div>
-                        <div class="text-muted app-s-715">Nền đen obsidian sang trọng, thẻ bài viết dark slate, giảm chói mắt khi đọc bài viết buổi tối.</div>
+                    </div>
+
+                    <div class="theme-mode-option {{ ($settings['theme_mode'] ?? '') === 'legacy_dark' ? 'active' : '' }} app-s-711" id="modeLegacyDark" data-mode="legacy_dark">
+                        <div class="app-s-712">
+                            <i class="fa-solid fa-cloud-moon theme-legacy-icon"></i>
+                            <div class="app-s-714">Graphite</div>
+                        </div>
+                    </div>
+
+                    <div class="theme-mode-option {{ ($settings['theme_mode'] ?? '') === 'vesper' ? 'active' : '' }} app-s-711" id="modeVesper" data-mode="vesper">
+                        <div class="app-s-712">
+                            <i class="fa-solid fa-wand-magic-sparkles theme-vesper-icon"></i>
+                            <div class="app-s-714">Vesper</div>
+                        </div>
+                    </div>
+
+                    <div class="theme-mode-option {{ ($settings['theme_mode'] ?? '') === 'oled_dark' ? 'active' : '' }} app-s-711" id="modeOledDark" data-mode="oled_dark">
+                        <div class="app-s-712">
+                            <i class="fa-solid fa-meteor theme-oled-icon"></i>
+                            <div class="app-s-714">OLED Black</div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -120,8 +139,8 @@
                     <button type="button" class="theme-preset-btn {{ ($settings['theme_preset'] ?? 'default') === 'default' ? 'active' : '' }} app-s-718" data-theme-name="default" data-primary="#2563eb">
                         <span class="preset-color-dot app-s-719"></span>
                         <div>
-                            <div class="app-s-720">Sapphire Executive</div>
-                            <div class="text-muted app-s-493">Xanh hoàng gia mặc định</div>
+                            <div class="app-s-720">Xanh Hoàng Gia</div>
+                            <div class="text-muted app-s-493">Xanh dương mặc định</div>
                         </div>
                     </button>
 
@@ -129,8 +148,8 @@
                     <button type="button" class="theme-preset-btn {{ ($settings['theme_preset'] ?? '') === 'gold' ? 'active' : '' }} app-s-718" data-theme-name="gold" data-primary="#d97706">
                         <span class="preset-color-dot app-s-721"></span>
                         <div>
-                            <div class="app-s-720">Champagne Gold</div>
-                            <div class="text-muted app-s-493">Vàng ánh kim, Tài chính</div>
+                            <div class="app-s-720">Vàng Ánh Kim</div>
+                            <div class="text-muted app-s-493">Vàng sang trọng, Tài chính</div>
                         </div>
                     </button>
 
@@ -138,7 +157,7 @@
                     <button type="button" class="theme-preset-btn {{ ($settings['theme_preset'] ?? '') === 'emerald' ? 'active' : '' }} app-s-718" data-theme-name="emerald" data-primary="#059669">
                         <span class="preset-color-dot app-s-722"></span>
                         <div>
-                            <div class="app-s-720">Emerald ESG</div>
+                            <div class="app-s-720">Xanh Ngọc Bích</div>
                             <div class="text-muted app-s-493">Xanh ngọc lục bảo bền vững</div>
                         </div>
                     </button>
@@ -147,7 +166,7 @@
                     <button type="button" class="theme-preset-btn {{ ($settings['theme_preset'] ?? '') === 'slate' ? 'active' : '' }} app-s-718" data-theme-name="slate" data-primary="#1e293b">
                         <span class="preset-color-dot app-s-723"></span>
                         <div>
-                            <div class="app-s-720">Obsidian Slate</div>
+                            <div class="app-s-720">Đen Xám Tối Giản</div>
                             <div class="text-muted app-s-493">Đen xám tối giản & Quyền lực</div>
                         </div>
                     </button>
@@ -156,8 +175,8 @@
                     <button type="button" class="theme-preset-btn {{ ($settings['theme_preset'] ?? '') === 'purple' ? 'active' : '' }} app-s-718" data-theme-name="purple" data-primary="#7c3aed">
                         <span class="preset-color-dot app-s-724"></span>
                         <div>
-                            <div class="app-s-720">Imperial Purple</div>
-                            <div class="text-muted app-s-493">Tím hoàng gia & Đổi mới AI</div>
+                            <div class="app-s-720">Tím Hoàng Gia</div>
+                            <div class="text-muted app-s-493">Tím sang trọng & Sáng tạo</div>
                         </div>
                     </button>
 
@@ -165,8 +184,8 @@
                     <button type="button" class="theme-preset-btn {{ ($settings['theme_preset'] ?? '') === 'crimson' ? 'active' : '' }} app-s-718" data-theme-name="crimson" data-primary="#dc2626">
                         <span class="preset-color-dot app-s-725"></span>
                         <div>
-                            <div class="app-s-720">Crimson Executive</div>
-                            <div class="text-muted app-s-493">Đỏ đô lãnh đạo & Nhiệt huyết</div>
+                            <div class="app-s-720">Đỏ Đô Lãnh Đạo</div>
+                            <div class="text-muted app-s-493">Đỏ đô nổi bật & Nhiệt huyết</div>
                         </div>
                     </button>
                 </div>
@@ -187,32 +206,35 @@
                     Kéo con trỏ trong khung 2D và thanh trượt dải màu bên dưới để pha màu bất kỳ theo chuẩn thương hiệu riêng của doanh nghiệp bạn.
                 </p>
 
-                <!-- BẢNG MÀU KÉO 2D -->
-                <div class="app-s-313">
-                    <div id="dragSpectrumBox" class="spectrum-box-wrap" style="background-color: {{ $settings['primary_color'] ?? '#2563eb' }}; height: 180px; position: relative; border-radius: 8px; cursor: crosshair; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.15);">
-                        <div class="spectrum-sat-white"></div>
-                        <div class="spectrum-val-black"></div>
-                        <div id="dragSpectrumHandle" class="spectrum-handle" style="left: 85%; top: 20%; background-color: {{ $settings['primary_color'] ?? '#2563eb' }};"></div>
-                    </div>
-                    <div class="app-s-729">
-                        <span>← Nhấp chuột & kéo rê con trỏ trong khung để chọn độ đậm/nhạt</span>
-                        <span>Góc trên cùng bên phải là màu tươi nhất →</span>
-                    </div>
-                </div>
+                <div class="hsv-workbench-grid">
+                    <div class="hsv-left-col">
+                        <!-- BẢNG MÀU KÉO 2D -->
+                        <div class="app-s-313">
+                            <div id="dragSpectrumBox" class="spectrum-box-wrap" style="background-color: {{ $settings['primary_color'] ?? '#2563eb' }}; height: 210px; position: relative; border-radius: 10px; cursor: crosshair; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.15);">
+                                <div class="spectrum-sat-white"></div>
+                                <div class="spectrum-val-black"></div>
+                                <div id="dragSpectrumHandle" class="spectrum-handle" style="left: 85%; top: 20%; background-color: {{ $settings['primary_color'] ?? '#2563eb' }};"></div>
+                            </div>
+                            <div class="app-s-729">
+                                <span>← Kéo rê con trỏ để chỉnh độ đậm/nhạt</span>
+                                <span>Góc trên phải là màu tươi nhất →</span>
+                            </div>
+                        </div>
 
-                <!-- THANH KÉO DẢI MÀU (HUE SLIDER) -->
-                <div class="app-s-340">
-                    <div class="app-s-730">
-                        <span class="app-s-71">Thanh dải màu cầu vồng:</span>
-                        <span class="app-s-731" id="hueDegreeText">221°</span>
+                        <!-- THANH KÉO DẢI MÀU (HUE SLIDER) -->
+                        <div class="hsv-slider-wrap">
+                            <div class="app-s-730">
+                                <span class="app-s-71">Thanh dải màu cầu vồng:</span>
+                                <span class="app-s-731" id="hueDegreeText">221°</span>
+                            </div>
+                            <div class="hue-slider-track">
+                                <input type="range" id="dragHueSlider" class="hue-slider-input" min="0" max="360" value="221">
+                            </div>
+                        </div>
                     </div>
-                    <div class="hue-slider-track">
-                        <input type="range" id="dragHueSlider" class="hue-slider-input" min="0" max="360" value="221">
-                    </div>
-                </div>
 
-                <!-- TINH CHỈNH 4 MÃ MÀU HEX (CHỦ ĐẠO, ĐIỂM NHẤN, NỀN TRANG, NỀN THẺ) -->
-                <div class="app-s-732">
+                    <!-- TINH CHỈNH 4 MÃ MÀU HEX (CHỦ ĐẠO, ĐIỂM NHẤN, NỀN TRANG, NỀN THẺ) -->
+                    <div class="hsv-right-grid">
                     <!-- Màu chủ đạo -->
                     <div class="app-s-733">
                         <label class="app-s-734">
@@ -255,6 +277,62 @@
                             <input class="app-s-735" type="color" id="pickerCard" value="{{ $settings['card_bg_color'] ?? '#ffffff' }}">
                             <input class="app-s-736" type="text" name="card_bg_color" id="inputCardColor" value="{{ $settings['card_bg_color'] ?? '#ffffff' }}">
                         </div>
+                    </div>
+
+                    <!-- Màu chữ chính Text Color -->
+                    <div class="app-s-733 hsv-color-span-2">
+                        <label class="app-s-734">
+                            Màu chữ chính (Text Color - chế độ Sáng):
+                        </label>
+                        <div class="app-s-51">
+                            <input class="app-s-735" type="color" id="pickerText" value="{{ $settings['text_color'] ?? '#0f172a' }}">
+                            <input class="app-s-736" type="text" name="text_color" id="inputTextColor" value="{{ $settings['text_color'] ?? '#0f172a' }}">
+                        </div>
+                    </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. FONT CHỮ TOÀN WEBSITE -->
+            <div class="widget-card app-s-707">
+                <div class="theme-section-title app-s-708">
+                    <i class="fa-solid fa-font app-s-94"></i>
+                    <span>Font chữ toàn website</span>
+                </div>
+                <p class="app-s-709">
+                    Chọn kiểu chữ hiển thị chung cho tiêu đề, menu, bài viết và toàn bộ giao diện (hỗ trợ đầy đủ tiếng Việt).
+                </p>
+
+                @php
+                    $selectedFont = $settings['site_font'] ?? 'Inter';
+                    $availableFonts = [
+                        'Inter' => 'Inter (Hiện đại, mặc định)',
+                        'Be Vietnam Pro' => 'Be Vietnam Pro (Chuẩn tiếng Việt)',
+                        'Plus Jakarta Sans' => 'Plus Jakarta Sans (Thanh lịch)',
+                        'Roboto' => 'Roboto (Phổ biến, rõ nét)',
+                        'Montserrat' => 'Montserrat (Mạnh mẽ, sang trọng)',
+                        'Lexend' => 'Lexend (Dễ đọc khi đọc dài)',
+                        'Nunito' => 'Nunito (Mềm mại, thân thiện)',
+                        'Open Sans' => 'Open Sans (Cân đối, trung tính)',
+                        'Source Sans 3' => 'Source Sans 3 (Báo chí chuyên nghiệp)',
+                        'Merriweather' => 'Merriweather (Có chân, phong cách tạp chí)',
+                        'Lora' => 'Lora (Có chân, trang nhã)',
+                        'Playfair Display' => 'Playfair Display (Cổ điển, nổi bật)',
+                    ];
+                @endphp
+
+                <div class="font-settings-grid">
+                    <div>
+                        <label class="app-s-734" for="selectSiteFont">Chọn Font chữ:</label>
+                        <select name="site_font" id="selectSiteFont" class="app-s-221">
+                            @foreach($availableFonts as $fontKey => $fontLabel)
+                                <option value="{{ $fontKey }}" {{ $selectedFont === $fontKey ? 'selected' : '' }}>{{ $fontLabel }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="font-preview-box" id="fontLivePreviewBox" style="font-family: '{{ $selectedFont }}', sans-serif;">
+                        <div class="font-preview-title">Xem trước kiểu chữ: {{ $selectedFont }}</div>
+                        <div class="font-preview-sample">Phong Thủy &amp; Diễn đàn Doanh nghiệp — Chữ tiếng Việt hiển thị sắc nét, rõ ràng.</div>
                     </div>
                 </div>
             </div>
@@ -444,13 +522,6 @@
 
                 <!-- ================= 2. KHUNG MOBILE COVER ================= -->
                 <div id="panelCoverMobile" style="display: none;">
-                    <div class="app-s-768">
-                        <i class="fa-solid fa-mobile-screen-button app-s-769"></i>
-                        <div class="app-s-770">
-                            <strong>Tối ưu hóa hiển thị di động:</strong> Khi độc giả truy cập website bằng điện thoại hoặc màn hình nhỏ (&le; 768px), hệ thống sẽ hiển thị ảnh bìa riêng này giúp hình ảnh sắc nét, vừa vặn tỷ lệ màn hình dọc mà không bị méo mó hay cắt xén nội dung!
-                        </div>
-                    </div>
-
                     <!-- KHUNG MÔ PHỎNG SMARTPHONE MOCKUP -->
                     <div class="app-s-771">
                         <div class="app-s-772">

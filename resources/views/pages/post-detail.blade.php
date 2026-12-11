@@ -230,10 +230,11 @@
         </h3>
 
         <!-- Form gửi bình luận thực tế -->
+        @auth
         <form action="{{ route('post.comment', $post->id) }}" method="POST" style="margin-bottom: 1.75rem;">
           @csrf
           <div class="pd-s-42">
-            <input type="text" name="author_name" value="{{ auth()->check() ? auth()->user()->name : old('author_name') }}" placeholder="Họ tên của bạn (hoặc tên doanh nghiệp)..." style="width: 100%; padding: 0.6rem 0.85rem; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.88rem; outline: none;">
+            <input type="text" name="author_name" value="{{ auth()->user()->name }}" placeholder="Họ tên của bạn..." style="width: 100%; padding: 0.6rem 0.85rem; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.88rem; outline: none;">
           </div>
           <div class="pd-s-42">
             <textarea class="pd-s-43" name="content" rows="3" required placeholder="Viết phản hồi hoặc câu hỏi của bạn cho Ban quản trị..."></textarea>
@@ -244,6 +245,20 @@
             </button>
           </div>
         </form>
+        @else
+        <div class="comment-login-gate">
+          <div class="comment-login-gate-text">
+            <i class="fa-solid fa-lock"></i>
+            <span>Vui lòng đăng nhập tài khoản để gửi bình luận &amp; thảo luận bài viết.</span>
+          </div>
+          <div class="comment-login-gate-actions">
+            <a href="{{ route('login') }}" class="comment-login-gate-btn">
+               Đăng nhập để bình luận
+            </a>
+            <a href="{{ route('register') }}" class="comment-login-gate-sub">Đăng ký tài khoản</a>
+          </div>
+        </div>
+        @endauth
 
         <!-- Danh sách bình luận thực tế từ Database -->
         <div class="pd-s-46" id="commentsList">
@@ -291,11 +306,17 @@
                 </button>
 
                 {{-- Nút Trả lời bình luận --}}
+                @auth
                 <button type="button"
                         onclick="toggleReplyForm({{ $comment->id }})"
                         style="background: none; border: none; color: var(--text-muted); font-size: 0.78rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.45rem; border-radius: 4px;">
                   <i class="fa-regular fa-comment-dots"></i> Trả lời
                 </button>
+                @else
+                <a href="{{ route('login') }}" class="comment-reply-login-link">
+                  <i class="fa-regular fa-comment-dots"></i> Đăng nhập để trả lời
+                </a>
+                @endauth
 
                 @if(auth()->check() && $comment->user_id === auth()->id())
                 <button type="button"
@@ -334,21 +355,19 @@
                 </div>
               </div>
 
+              @auth
               <!-- Form Trả lời bình luận (ẩn mặc định) -->
               <form id="replyForm-{{ $comment->id }}" action="{{ route('post.comment', $post->id) }}" method="POST" style="display: none; margin-top: 0.75rem; padding: 0.75rem; background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 8px;">
                 @csrf
                 <input type="hidden" name="parent_id" value="{{ $comment->id }}">
-                @if(!auth()->check())
-                <input class="pd-s-56" type="text" name="author_name" placeholder="Tên của bạn...">
-                @else
                 <input type="hidden" name="author_name" value="{{ auth()->user()->name }}">
-                @endif
                 <textarea name="content" rows="2" required placeholder="Trả lời {{ $comment->author_name }}..." style="width: 100%; padding: 0.55rem 0.75rem; border-radius: 6px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.84rem; outline: none; margin-bottom: 0.5rem;"></textarea>
                 <div class="pd-s-57">
                   <button type="button" onclick="toggleReplyForm({{ $comment->id }})" style="padding: 0.35rem 0.75rem; font-size: 0.78rem; border: 1px solid #cbd5e1; background: transparent; border-radius: 6px; cursor: pointer; color: var(--text-muted);">Hủy</button>
                   <button class="pd-s-58" type="submit">Gửi trả lời</button>
                 </div>
               </form>
+              @endauth
 
               <!-- Danh sách các câu trả lời lồng bên dưới -->
               @if($comment->replies && $comment->replies->count() > 0)
@@ -449,6 +468,10 @@
           <button class="pd-s-70" type="button" onclick="loadMoreComments()" id="btnLoadMoreComments">
             <i class="fa-solid fa-angles-down pd-s-71"></i>
             <span>Xem thêm bình luận (<span id="remainingCommentsCount">{{ $post->comments->count() - 5 }}</span>)</span>
+          </button>
+          <button class="pd-s-70" type="button" onclick="collapseComments()" id="btnCollapseComments" style="display: none;">
+            <i class="fa-solid fa-angles-up pd-s-71"></i>
+            <span>Thu gọn bình luận</span>
           </button>
         </div>
         @endif
@@ -598,11 +621,15 @@
     <form class="pd-s-95" id="reportCommentForm" method="POST">
       @csrf
       <div class="pd-s-102">Báo cáo bình luận của <strong class="pd-s-103" id="reportTargetAuthor"></strong> đến Ban quản trị:</div>
-      <select class="pd-s-104" name="reason">
+      <select class="pd-s-104" name="reason" id="reportReasonSelect" onchange="toggleReportCustomReason(this.value)">
         <option value="Spam / Quảng cáo rác">Spam / Quảng cáo rác</option>
         <option value="Ngôn từ thô tục / Xúc phạm">Ngôn từ thô tục / Xúc phạm</option>
         <option value="Thông tin sai sự thật / Lừa đảo">Thông tin sai sự thật / Lừa đảo</option>
+        <option value="Khác">Khác (Nhập lý do cụ thể)</option>
       </select>
+      <div id="reportCustomReasonWrap" class="report-custom-reason-wrap" style="display: none;">
+        <textarea class="pd-s-96" name="custom_reason" id="reportCustomReasonTextarea" rows="3" maxlength="300" placeholder="Nhập nội dung / lý do báo cáo cụ thể..."></textarea>
+      </div>
       <div class="pd-s-97">
         <button class="pd-s-98" type="button" onclick="closeReportCommentModal()">Hủy</button>
         <button class="pd-s-105" type="submit">Gửi báo cáo</button>

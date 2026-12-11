@@ -1,0 +1,252 @@
+/* === PAGES OVERLAYS: TOPBAR THEME PICKER & NOTIFICATION POPUP === */
+
+.topbar-theme-picker {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+.theme-picker-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 185px;
+    padding: 0.4rem;
+    background: var(--bg-card, #ffffff);
+    border: 1px solid var(--border-card, #e2e8f0);
+    border-radius: 10px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
+    z-index: 1200;
+}
+.theme-picker-dropdown.open {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+.theme-picker-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-body, #334155);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+.theme-picker-item:hover {
+    background: var(--bg-hover, #f1f5f9);
+}
+.theme-picker-item.active {
+    background: var(--executive-blue-light, rgba(37, 99, 235, 0.1));
+    color: var(--executive-blue, #2563eb);
+}
+
+/* ==========================================================================
+   POPUP THÔNG BÁO Ở GIỮA MÀN HÌNH (KHI BẤM CHUÔNG)
+   ========================================================================== */
+.notif-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(3px);
+    z-index: 10040;
+}
+.notif-modal-backdrop.open {
+    display: block;
+}
+.notif-dropdown-menu {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translate(-50%, -50%) !important;
+    width: 480px !important;
+    max-width: calc(100vw - 24px) !important;
+    max-height: 82vh !important;
+    z-index: 10050 !important;
+    border-radius: 14px !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35) !important;
+    animation: none !important;
+}
+.notif-dropdown-menu .notif-body-list {
+    max-height: 55vh !important;
+    overflow-y: auto !important;
+}
+
+.notif-header-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+.btn-close-notif-popup {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    border: 1px solid var(--border-card, #e2e8f0);
+    background: var(--bg-subtle, #f8fafc);
+    color: var(--text-muted, #64748b);
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.btn-close-notif-popup:hover {
+    color: #ef4444;
+    border-color: rgba(239, 68, 68, 0.35);
+    background: rgba(239, 68, 68, 0.08);
+}
+
+
+/* ==========================================================================
+   NÂNG CẤP POPUP THÔNG BÁO TO RÕ & BỐ CỤC THOÁNG ĐẸP
+   ========================================================================== */
+.notif-dropdown-menu {
+    width: 640px !important;
+    max-width: calc(100vw - 28px) !important;
+    max-height: 86vh !important;
+    border-radius: 16px !important;
+}
+.notif-dropdown-menu .notif-header {
+    padding: 1.1rem 1.4rem;
+}
+.notif-dropdown-menu .app-s-52 {
+    font-size: 1.08rem;
+}
+.notif-dropdown-menu .notif-pill-count {
+    font-size: 0.78rem;
+    padding: 0.22rem 0.65rem;
+}
+.notif-dropdown-menu .notif-filter-tabs {
+    padding: 0.75rem 1.4rem;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+.notif-dropdown-menu .notif-tab {
+    padding: 0.42rem 0.9rem;
+    font-size: 0.84rem;
+    border-radius: 9999px;
+}
+.notif-dropdown-menu .notif-body-list {
+    max-height: 58vh !important;
+}
+.notif-dropdown-menu .notif-item {
+    padding: 1.05rem 1.4rem;
+    gap: 1rem;
+}
+.notif-dropdown-menu .notif-icon-circle {
+    width: 42px;
+    height: 42px;
+    font-size: 1rem;
+}
+.notif-dropdown-menu .notif-item-top {
+    flex-wrap: wrap;
+    gap: 0.4rem 0.55rem;
+    margin-bottom: 0.35rem;
+}
+.notif-dropdown-menu .notif-item-author {
+    font-size: 0.92rem;
+    max-width: none;
+}
+.notif-dropdown-menu .notif-item-badge {
+    font-size: 0.72rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 6px;
+}
+.notif-dropdown-menu .notif-item-time {
+    font-size: 0.76rem;
+}
+.notif-dropdown-menu .notif-item-content {
+    font-size: 0.88rem;
+    line-height: 1.55;
+}
+.notif-dropdown-menu .notif-item-subtext {
+    font-size: 0.78rem;
+    margin-top: 0.25rem;
+}
+.notif-dropdown-menu .notif-footer {
+    padding: 0.85rem 1.4rem;
+    font-size: 0.84rem;
+}
+
+@media (max-width: 640px) {
+    .notif-dropdown-menu {
+        width: calc(100vw - 20px) !important;
+        max-height: 88vh !important;
+        border-radius: 14px !important;
+    }
+    .notif-dropdown-menu .notif-header,
+    .notif-dropdown-menu .notif-filter-tabs,
+    .notif-dropdown-menu .notif-item,
+    .notif-dropdown-menu .notif-footer {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+    .notif-dropdown-menu .notif-icon-circle {
+        width: 36px;
+        height: 36px;
+        font-size: 0.9rem;
+    }
+}
+
+
+.topbar-auth-single-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    white-space: nowrap;
+}
+[data-dark-variant="vesper"] .topbar-auth-single-btn,
+body.theme-vesper-dark .topbar-auth-single-btn {
+    color: #101010 !important;
+}
+@media (max-width: 640px) {
+    .topbar-auth-single-btn {
+        padding: 0.42rem 0.72rem !important;
+        font-size: 0.78rem !important;
+    }
+}
+
+.app-floating-toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 10060;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.72rem 1.15rem;
+    border-radius: 10px;
+    background: var(--bg-card, #ffffff);
+    color: var(--text-title, #0f172a);
+    border: 1px solid var(--border-card, #e2e8f0);
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+    font-size: 0.86rem;
+    font-weight: 700;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.app-floating-toast i {
+    color: #16a34a;
+    font-size: 1rem;
+}
+.app-floating-toast.is-hiding {
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+}
+@media (max-width: 640px) {
+    .app-floating-toast {
+        bottom: 78px;
+        right: 12px;
+        left: 12px;
+        justify-content: center;
+    }
+}

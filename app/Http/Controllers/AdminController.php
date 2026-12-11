@@ -299,11 +299,21 @@ class AdminController extends Controller
     /**
      * Đổi nhanh trạng thái Xuất bản / Bản nháp
      */
-    public function togglePostStatus($id)
+    public function togglePostStatus(Request $request, $id)
     {
         $post = Post::findOrFail($id);
         $post->is_published = !$post->is_published;
         $post->save();
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success'        => true,
+                'is_published'   => (bool) $post->is_published,
+                'totalPosts'     => Post::count(),
+                'totalPublished' => Post::where('is_published', true)->count(),
+                'totalDrafts'    => Post::where('is_published', false)->count(),
+            ]);
+        }
 
         $statusText = $post->is_published ? 'Đã xuất bản' : 'Đã chuyển thành bản nháp';
         return redirect()->route('admin.posts')->with('success', 'Bài viết "' . $post->title . '" ' . $statusText . '!');
@@ -312,11 +322,18 @@ class AdminController extends Controller
     /**
      * Ghim hoặc bỏ ghim bài viết lên đầu Trang chủ
      */
-    public function togglePostPin($id)
+    public function togglePostPin(Request $request, $id)
     {
         $post = Post::findOrFail($id);
         $post->is_pinned = !$post->is_pinned;
         $post->save();
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success'   => true,
+                'is_pinned' => (bool) $post->is_pinned,
+            ]);
+        }
 
         $pinText = $post->is_pinned ? 'đã được ghim lên đầu Trang chủ' : 'đã bỏ ghim';
         return redirect()->route('admin.posts')->with('success', 'Bài viết "' . $post->title . '" ' . $pinText . '!');
@@ -639,6 +656,8 @@ class AdminController extends Controller
             'accent_color'          => 'appearance',
             'bg_color'              => 'appearance',
             'card_bg_color'         => 'appearance',
+            'text_color'            => 'appearance',
+            'site_font'             => 'appearance',
             'border_radius'         => 'appearance',
             'cover_height_desktop'  => 'cover',
             'cover_height_mobile'   => 'cover',
@@ -687,7 +706,8 @@ class AdminController extends Controller
      */
     public function quickToggleTheme(Request $request)
     {
-        $mode = $request->input('mode') === 'dark' ? 'dark' : 'light';
+        $rawMode = (string) $request->input('mode', 'light');
+        $mode = in_array($rawMode, ['light', 'dark', 'legacy_dark', 'vesper', 'oled_dark'], true) ? $rawMode : 'light';
         Setting::set('theme_mode', $mode, 'appearance');
         Setting::clearCache();
         session()->put('theme_mode', $mode);
@@ -703,6 +723,7 @@ class AdminController extends Controller
      */
     public function resetTheme()
     {
+        Setting::whereIn('key', ['text_color', 'site_font'])->delete();
         $seeder = new \Database\Seeders\SettingSeeder();
         $seeder->run();
 
@@ -992,40 +1013,6 @@ class AdminController extends Controller
     }
 
     /**
-     * Thiết lập hoặc cập nhật Mã PIN Smart OTP 6 số (tự đặt để khôi phục mật khẩu)
-     */
-    public function updateSecurityPin(Request $request)
-    {
-        $user = Auth::user();
-        if (!$user) {
-            return redirect()->route('login');
-        }
-
-        $rules = [
-            'security_pin' => 'required|digits:6|confirmed',
-        ];
-        if (empty($user->google_id)) {
-            $rules['current_password'] = 'required';
-        }
-
-        $request->validate($rules, [
-            'current_password.required' => 'Vui lòng nhập mật khẩu hiện tại để xác nhận.',
-            'security_pin.required'     => 'Vui lòng nhập Mã PIN 6 số.',
-            'security_pin.digits'       => 'Mã PIN Smart OTP phải gồm đúng 6 chữ số.',
-            'security_pin.confirmed'    => 'Xác nhận Mã PIN 6 số không khớp.',
-        ]);
-
-        if (empty($user->google_id) && !Hash::check($request->input('current_password'), $user->password)) {
-            return back()->with('pin_error', 'Mật khẩu hiện tại không chính xác!');
-        }
-
-        $user->security_pin = Hash::make(trim($request->input('security_pin')));
-        $user->save();
-
-        return back()->with('pin_success', 'Đã lưu Mã PIN Smart OTP 6 số thành công! Bạn có thể dùng mã này để tự khôi phục mật khẩu khi quên.');
-    }
-
-    /**
      * Quản lý đề xuất & Thư ngỏ hợp tác
      */
     public function proposals(Request $request)
@@ -1252,13 +1239,7 @@ class AdminController extends Controller
             ->where('type', 'comment_report')
             ->where('is_read', false)
             ->count();
-        $unreadSupports = Auth::user()?->isAdmin()
-            ? \App\Models\UserNotification::where('user_id', Auth::id())
-                ->where('type', 'password_support')
-                ->where('is_read', false)
-                ->count()
-            : 0;
-        $totalUnread = $unreadProposals + $unreadComments + $unreadReports + $unreadSupports;
+        $totalUnread = $unreadProposals + $unreadComments + $unreadReports;
 
         return response()->json([
             'success'         => true,
@@ -1266,7 +1247,7 @@ class AdminController extends Controller
             'proposals_count' => $unreadProposals,
             'comments_count'  => $unreadComments,
             'reports_count'   => $unreadReports,
-            'supports_count'  => $unreadSupports,
+            'supports_count'  => 0,
         ]);
     }
 
@@ -1280,7 +1261,7 @@ class AdminController extends Controller
         }
         Comment::where('is_read', false)->update(['is_read' => true]);
         \App\Models\UserNotification::where('user_id', Auth::id())
-            ->whereIn('type', ['comment_report', 'password_support'])
+            ->where('type', 'comment_report')
             ->where('is_read', false)
             ->update(['is_read' => true]);
 
@@ -1292,5 +1273,146 @@ class AdminController extends Controller
             'reports_count'   => 0,
             'supports_count'  => 0,
         ]);
+    }
+
+    /**
+     * Trang cấu hình Đăng nhập Google (OAuth 2.0) & Email SMTP gửi OTP
+     */
+    public function googleSettings()
+    {
+        $googleConfig = [
+            'client_id'     => \App\Services\GoogleAuthService::getClientId(),
+            'has_secret'    => \App\Services\GoogleAuthService::getClientSecret() !== '',
+            'is_configured' => \App\Services\GoogleAuthService::isConfigured(),
+        ];
+
+        $defaultHost = config('mail.mailers.smtp.host') !== 'mailpit' ? config('mail.mailers.smtp.host') : 'smtp.gmail.com';
+        $defaultPort = (int) config('mail.mailers.smtp.port');
+        if ($defaultPort === 1025 || $defaultPort <= 0) {
+            $defaultPort = 587;
+        }
+
+        $mailConfig = [
+            'host'         => Setting::get('mail_smtp_host', $defaultHost),
+            'port'         => Setting::get('mail_smtp_port', $defaultPort),
+            'encryption'   => Setting::get('mail_smtp_encryption', config('mail.mailers.smtp.encryption') ?: 'tls'),
+            'username'     => Setting::get('mail_smtp_username', config('mail.mailers.smtp.username') !== 'null' ? config('mail.mailers.smtp.username') : ''),
+            'has_password' => !empty(Setting::get('mail_smtp_password', '')),
+            'from_address' => Setting::get('mail_from_address', ''),
+            'from_name'    => Setting::get('mail_from_name', Setting::get('site_name', config('app.name'))),
+        ];
+
+        $isMailConfigured = \App\Services\MailConfigService::isConfigured();
+
+        return view('pages.google-settings', compact('googleConfig', 'mailConfig', 'isMailConfigured'));
+    }
+
+    /**
+     * Lưu cấu hình Đăng nhập bằng Google (OAuth 2.0)
+     */
+    public function updateGoogleSettings(Request $request)
+    {
+        $request->validate([
+            'google_client_id'     => 'required|string|max:255',
+            'google_client_secret' => 'nullable|string|max:255',
+        ], [
+            'google_client_id.required' => 'Vui lòng nhập Google Client ID.',
+        ]);
+
+        $existingSecret = \App\Services\GoogleAuthService::getClientSecret();
+        $newSecret = trim((string) $request->input('google_client_secret', ''));
+
+        if ($newSecret === '' && $existingSecret === '') {
+            return back()->withInput()->with('error', 'Vui lòng nhập Google Client Secret cho lần cấu hình đầu tiên.');
+        }
+
+        Setting::set('google_client_id', trim($request->input('google_client_id')), 'oauth');
+
+        if ($newSecret !== '') {
+            Setting::set('google_client_secret', \Illuminate\Support\Facades\Crypt::encryptString($newSecret), 'oauth');
+        }
+
+        Setting::clearCache();
+
+        return back()->with('success', 'Đã lưu cấu hình Đăng nhập Google thành công! Thành viên đã có thể đăng nhập/đăng ký bằng Google.');
+    }
+
+    /**
+     * Lưu cấu hình Email SMTP gửi mã OTP Quên mật khẩu
+     */
+    public function updateMailSettings(Request $request)
+    {
+        $request->validate([
+            'mail_smtp_host'       => 'required|string|max:255',
+            'mail_smtp_port'       => 'required|integer|min:1|max:65535',
+            'mail_smtp_encryption' => 'required|in:tls,ssl,none',
+            'mail_smtp_username'   => 'required|email|max:255',
+            'mail_smtp_password'   => 'nullable|string|max:255',
+            'mail_from_address'    => 'nullable|email|max:255',
+            'mail_from_name'       => 'nullable|string|max:255',
+        ], [
+            'mail_smtp_host.required'     => 'Vui lòng nhập SMTP Host (ví dụ: smtp.gmail.com).',
+            'mail_smtp_port.required'     => 'Vui lòng nhập cổng SMTP (ví dụ: 587).',
+            'mail_smtp_username.required' => 'Vui lòng nhập Email gửi đi.',
+            'mail_smtp_username.email'    => 'Email gửi đi không đúng định dạng.',
+        ]);
+
+        $existingPassword = (string) Setting::get('mail_smtp_password', '');
+        $newPassword = trim((string) $request->input('mail_smtp_password', ''));
+
+        if ($newPassword === '' && $existingPassword === '') {
+            return back()->withInput()->with('error', 'Vui lòng nhập Mật khẩu ứng dụng (App Password) cho lần cấu hình đầu tiên.');
+        }
+
+        Setting::set('mail_smtp_host', trim($request->input('mail_smtp_host')), 'mail');
+        Setting::set('mail_smtp_port', (string) $request->input('mail_smtp_port'), 'mail');
+        Setting::set('mail_smtp_encryption', $request->input('mail_smtp_encryption'), 'mail');
+        Setting::set('mail_smtp_username', trim($request->input('mail_smtp_username')), 'mail');
+
+        if ($newPassword !== '') {
+            $cleanPassword = preg_replace('/\s+/', '', $newPassword);
+            Setting::set('mail_smtp_password', \Illuminate\Support\Facades\Crypt::encryptString($cleanPassword), 'mail');
+        }
+
+        $fromAddress = trim((string) $request->input('mail_from_address', '')) ?: trim($request->input('mail_smtp_username'));
+        $fromName = trim((string) $request->input('mail_from_name', '')) ?: Setting::get('site_name', config('app.name'));
+        Setting::set('mail_from_address', $fromAddress, 'mail');
+        Setting::set('mail_from_name', $fromName, 'mail');
+        Setting::clearCache();
+
+        return back()->with('success', 'Đã lưu cấu hình Email SMTP thành công! Hệ thống đã sẵn sàng gửi OTP Quên mật khẩu.');
+    }
+
+    /**
+     * Gửi email test để kiểm tra cấu hình SMTP
+     */
+    public function testMailSettings(Request $request)
+    {
+        $request->validate([
+            'test_email' => 'required|email|max:255',
+        ], [
+            'test_email.required' => 'Vui lòng nhập email nhận thử.',
+            'test_email.email'    => 'Email nhận thử không đúng định dạng.',
+        ]);
+
+        \App\Services\MailConfigService::apply();
+
+        if (!\App\Services\MailConfigService::isConfigured()) {
+            return back()->with('error', 'Chưa có cấu hình SMTP hợp lệ. Vui lòng lưu thông tin SMTP trước khi gửi thử.');
+        }
+
+        $toEmail = trim($request->input('test_email'));
+
+        try {
+            \Illuminate\Support\Facades\Mail::send([], [], function ($message) use ($toEmail) {
+                $message->to($toEmail)
+                    ->subject('Kiểm tra kết nối Email SMTP thành công')
+                    ->html("<div style='font-family:Arial,sans-serif;padding:20px;border:1px solid #e2e8f0;border-radius:8px;'><h3 style='color:#16a34a;margin-top:0;'>Kết nối SMTP thành công!</h3><p>Hệ thống đã cấu hình gửi OTP Quên mật khẩu hoạt động bình thường.</p></div>");
+            });
+
+            return back()->with('success', 'Đã gửi email kiểm tra tới ' . $toEmail . ' thành công! Vui lòng kiểm tra hộp thư (hoặc Spam).');
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Gửi email thất bại: ' . $e->getMessage());
+        }
     }
 }

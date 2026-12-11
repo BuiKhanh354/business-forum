@@ -254,3 +254,51 @@
             font-size: 0.78rem;
             color: var(--text-muted);
         }
+
+[data-theme="dark"] {
+    --bg-body: #080c16;
+    --bg-card: #111a2e;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --border-color: #202d48;
+    --primary-blue: #3b82f6;
+}
+[data-dark-variant="legacy"] {
+    --bg-body: #131314;
+    --bg-card: #1e1f20;
+    --text-main: #e3e3e3;
+    --text-muted: #9aa0a6;
+    --border-color: #2e3033;
+    --primary-blue: #8ab4f8;
+}
+[data-dark-variant="vesper"] {
+    --bg-body: #101010;
+    --bg-card: #161616;
+    --text-main: #f5f5f5;
+    --text-muted: #a0a0a0;
+    --border-color: #262626;
+    --primary-blue: #ffc799;
+}
+[data-dark-variant="oled"] {
+    --bg-body: #070708;
+    --bg-card: #101012;
+    --text-main: #f4f4f5;
+    --text-muted: #8e8e93;
+    --border-color: #242429;
+    --primary-blue: #3b82f6;
+}
+[data-theme="dark"] body {
+    background-image: none;
+}
+[data-theme="dark"] .admin-topbar {
+    background: var(--bg-card);
+}
+[data-theme="dark"] .form-input,
+[data-theme="dark"] input {
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-main);
+    border-color: var(--border-color);
+}
+[data-dark-variant="vesper"] .btn-submit {
+    color: #101010;
+}

@@ -1,8 +1,12 @@
 @php
   $currentThemeMode = session('theme_mode', $siteSettings['theme_mode'] ?? 'light');
+  $isDarkMode = in_array($currentThemeMode, ['dark', 'legacy_dark', 'vesper', 'oled_dark'], true);
+  $darkVariant = $currentThemeMode === 'legacy_dark'
+      ? 'legacy'
+      : ($currentThemeMode === 'vesper' ? 'vesper' : ($currentThemeMode === 'oled_dark' ? 'oled' : ''));
 @endphp
 <!DOCTYPE html>
-<html lang="vi" @if($currentThemeMode === 'dark') data-theme="dark" @elseif(!empty($siteSettings['theme_preset']) && $siteSettings['theme_preset'] !== 'default' && $siteSettings['theme_preset'] !== 'custom') data-theme="{{ $siteSettings['theme_preset'] }}" @endif>
+<html lang="vi" @if($isDarkMode) data-theme="dark" @if($darkVariant !== '') data-dark-variant="{{ $darkVariant }}" @endif @elseif(!empty($siteSettings['theme_preset']) && $siteSettings['theme_preset'] !== 'default' && $siteSettings['theme_preset'] !== 'custom') data-theme="{{ $siteSettings['theme_preset'] }}" @endif>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,7 +15,7 @@
     @endif
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="asset-url" content="{{ asset('') }}">
-    <script src="{{ asset('js/theme-init.js') }}"></script>
+    <script src="{{ asset('js/theme-init.js') }}?v={{ filemtime(public_path('js/theme-init.js')) }}"></script>
     <title>@yield('title', $siteSettings['site_name'] ?? 'KẾT NỐI')</title>
 
     @if(!empty($siteSettings['site_favicon']))
@@ -19,84 +23,28 @@
     @endif
 
     <!-- Font Awesome Icons 6.5.1 -->
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Google Fonts hỗ trợ tiếng Việt đầy đủ cho trình soạn thảo & hiển thị bài viết -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;700&family=Be+Vietnam+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400&family=Crimson+Pro:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@400;500;700&family=Dancing+Script:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&family=Lato:wght@400;700&family=Lexend:wght@400;600;700&family=Lobster&family=Lora:ital,wght@0,400;0,700;1,400&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@400;600;700;800&family=Mulish:wght@400;600;700&family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Nunito:wght@400;600;700&family=Open+Sans:wght@400;600;700&family=Oswald:wght@400;600;700&family=Pacifico&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;600;700&family=Poppins:wght@400;600;700&family=Quicksand:wght@400;600;700&family=Raleway:wght@400;600;700&family=Roboto:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,700;1,400&family=Work+Sans:wght@400;600;700&display=swap">
 
     <!-- Direct Core CSS & Laravel Vite Bundled Assets -->
     <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ filemtime(public_path('css/style.css')) }}">
-    <link rel="stylesheet" href="{{ asset('css/sidebar.css') }}?v={{ filemtime(public_path('css/sidebar.css')) }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="stylesheet" href="{{ asset('css/posts.css') }}?v={{ filemtime(public_path('css/posts.css')) }}">
-    <link rel="stylesheet" href="{{ asset('css/pages-extra.css') }}?v={{ filemtime(public_path('css/pages-extra.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/pages-core.css') }}?v={{ filemtime(public_path('css/pages-core.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/pages-public.css') }}?v={{ filemtime(public_path('css/pages-public.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/pages-admin.css') }}?v={{ filemtime(public_path('css/pages-admin.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/pages-overlays.css') }}?v={{ filemtime(public_path('css/pages-overlays.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/dark-theme.css') }}?v={{ filemtime(public_path('css/dark-theme.css')) }}">
 
-    <!-- Cấu hình giao diện động từ Database -->
-    <style>
-        :root {
-            @if(!empty($siteSettings['primary_color']))
-            --executive-blue: {{ $siteSettings['primary_color'] }};
-            --primary-blue: {{ $siteSettings['primary_color'] }};
-            --executive-blue-light: {{ $siteSettings['primary_color'] }}18;
-            --executive-blue-border: {{ $siteSettings['primary_color'] }}40;
-            @endif
-            @if(!empty($siteSettings['accent_color']))
-            --gold-accent: {{ $siteSettings['accent_color'] }};
-            @endif
-            @if(!empty($siteSettings['bg_color']) && ($siteSettings['theme_mode'] ?? '') !== 'dark')
-            --bg-app: {{ $siteSettings['bg_color'] }};
-            @endif
-            @if(!empty($siteSettings['card_bg_color']) && ($siteSettings['theme_mode'] ?? '') !== 'dark')
-            --bg-card: {{ $siteSettings['card_bg_color'] }};
-            @endif
-            @if(($siteSettings['border_radius'] ?? '') === 'sharp')
-            --radius-sm: 3px;
-            --radius-md: 4px;
-            @elseif(($siteSettings['border_radius'] ?? '') === 'round')
-            --radius-sm: 14px;
-            --radius-md: 20px;
-            @endif
-        }
-
-        /* Giao diện Tối Obsidian Dark Mode: Màu đen sang trọng, độ tương phản cao, chữ rõ nét */
-        [data-theme="dark"], body.theme-dark {
-            --obsidian: #f8fafc !important;
-            --obsidian-surface: #0b1120 !important;
-            --bg-app: #080c16 !important;
-            --bg-card: #111a2e !important;
-            --bg-subtle: #19243d !important;
-            --bg-hover: #223254 !important;
-            --text-title: #f8fafc !important;
-            --text-body: #cbd5e1 !important;
-            --text-muted: #94a3b8 !important;
-            --text-light-muted: #64748b !important;
-            --border-card: #202d48 !important;
-            --border-light: #162035 !important;
-            --executive-blue-light: rgba(37, 99, 235, 0.22) !important;
-            --executive-blue-border: rgba(37, 99, 235, 0.45) !important;
-            --gold-light: rgba(217, 119, 6, 0.22) !important;
-        }
-
-        /* ẢNH BÌA HERO BANNER THÍCH ỨNG ĐỘC LẬP CHO DESKTOP VÀ MOBILE */
-        #ve-toi {
-            background-image: url('{{ asset($siteSettings['cover_desktop'] ?? 'assets/images/cover-banner.jpg') }}') !important;
-            min-height: {{ $siteSettings['cover_height_desktop'] ?? '350px' }} !important;
-            height: {{ $siteSettings['cover_height_desktop'] ?? '350px' }} !important;
-            background-size: cover !important;
-            background-position: center !important;
-        }
-
-        @media (max-width: 768px) {
-            #ve-toi {
-                background-image: url('{{ asset($siteSettings['cover_mobile'] ?? 'assets/images/cover-night-skyline.jpg') }}') !important;
-                min-height: {{ $siteSettings['cover_height_mobile'] ?? '220px' }} !important;
-                height: {{ $siteSettings['cover_height_mobile'] ?? '220px' }} !important;
-            }
-        }
-    </style>
+    @include('components.theme-styles')
 
     @stack('styles')
 </head>
-<body class="@yield('body-class', '') {{ (($siteSettings['theme_mode'] ?? '') === 'dark') ? 'theme-dark' : '' }}">
+<body class="@yield('body-class', '') {{ $isDarkMode ? 'theme-dark' : '' }} {{ $darkVariant === 'legacy' ? 'theme-legacy-dark' : ($darkVariant === 'vesper' ? 'theme-vesper-dark' : ($darkVariant === 'oled' ? 'theme-oled-dark' : '')) }}">
 
     <div class="app-container">
         <!-- SIDEBAR MEDIAN UI -->
@@ -167,8 +115,15 @@
     </div>
 @endauth
 
+    @if(session('toast_success'))
+    <div id="appFloatingToast" class="app-floating-toast" role="status">
+        <i class="fa-solid fa-circle-check"></i>
+        <span>{{ session('toast_success') }}</span>
+    </div>
+    @endif
+
     <!-- CHUNG JAVASCRIPT TOÀN HỆ THỐNG -->
-    <script src="{{ asset('js/main.js') }}"></script>
+    <script src="{{ asset('js/main.js') }}?v={{ filemtime(public_path('js/main.js')) }}"></script>
     <script src="{{ asset('js/pages-extra.js') }}?v={{ filemtime(public_path('js/pages-extra.js')) }}"></script>
 
     @stack('scripts')

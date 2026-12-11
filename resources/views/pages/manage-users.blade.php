@@ -14,13 +14,6 @@
             </p>
         </div>
         <div class="app-s-502">
-            <a class="app-s-503" href="{{ route('admin.password.requests') }}">
-                <i class="fa-solid fa-key app-s-504"></i>
-                <span>Yêu cầu cấp lại MK</span>
-                @if(($pendingPasswordRequestsCount ?? 0) > 0)
-                    <span class="app-s-505">{{ $pendingPasswordRequestsCount }}</span>
-                @endif
-            </a>
             <button class="app-s-506" type="button" onclick="openUserModal('createUserModal')">
                 <i class="fa-solid fa-user-plus"></i> Tạo tài khoản mới
             </button>
@@ -99,7 +92,7 @@
 
         <div class="app-s-524" id="usersTableContainer">
         <div class="app-s-126">
-            <table class="app-s-525">
+            <table class="app-s-525" id="usersManageTable">
                 <thead>
                     <tr class="app-s-526">
                         <th class="app-s-527">Thành viên</th>
@@ -112,11 +105,11 @@
                 </thead>
                 <tbody>
                     @forelse($users as $u)
-                    <tr class="app-s-529">
-                        <td class="app-s-530">
+                    <tr class="app-s-529 user-manage-row">
+                        <td class="app-s-530 user-col-member" data-label="Thành viên">
                             <div class="app-s-27">
-                                <img src="{{ $u->avatar_url }}" alt="{{ $u->name }}" style="width: 40px; height: 40px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border-card);">
-                                <div>
+                                <img src="{{ $u->avatar_url }}" alt="{{ $u->name }}" style="width: 40px; height: 40px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border-card); flex-shrink: 0;">
+                                <div class="user-member-info">
                                     <div class="app-s-531">
                                         <span>{{ $u->name }}</span>
                                         @if($u->id === auth()->id())
@@ -127,20 +120,19 @@
                                 </div>
                             </div>
                         </td>
-                        <td class="app-s-533">{{ $u->email }}</td>
-                        <td class="app-s-530">
+                        <td class="app-s-533" data-label="Email">{{ $u->email }}</td>
+                        <td class="app-s-530" data-label="Phân quyền">
                             <form action="{{ route('admin.users.role', $u->id) }}" method="POST" style="display: inline-block;">
                                 @csrf
                                 @method('PATCH')
-                                <select name="role" onchange="this.form.submit()" {{ $u->id === auth()->id() ? 'disabled' : '' }}
-                                    style="padding: 0.38rem 0.7rem; border-radius: 6px; border: 1px solid var(--border-card); font-size: 0.8rem; font-weight: 700; cursor: pointer; background: {{ $u->role === 'admin' ? '#fef2f2' : ($u->role === 'subadmin' ? '#eff6ff' : 'var(--bg-subtle)') }}; color: {{ $u->role === 'admin' ? '#b91c1c' : ($u->role === 'subadmin' ? '#1d4ed8' : 'var(--text-title)') }};">
+                                <select name="role" class="user-role-select role-{{ $u->role ?? 'user' }}" onchange="this.form.submit()" {{ $u->id === auth()->id() ? 'disabled' : '' }}>
                                     <option value="user" {{ ($u->role ?? 'user') === 'user' ? 'selected' : '' }}>Thành viên</option>
                                     <option value="subadmin" {{ $u->role === 'subadmin' ? 'selected' : '' }}>Subadmin</option>
                                     <option value="admin" {{ $u->role === 'admin' ? 'selected' : '' }}>Admin</option>
                                 </select>
                             </form>
                         </td>
-                        <td class="app-s-530">
+                        <td class="app-s-530" data-label="Trạng thái">
                             @if($u->is_active ?? true)
                                 <span class="app-s-534">
                                     <span class="app-s-535"></span> Hoạt động
@@ -151,10 +143,10 @@
                                 </span>
                             @endif
                         </td>
-                        <td class="app-s-538">
+                        <td class="app-s-538" data-label="Ngày tạo">
                             {{ $u->created_at ? $u->created_at->format('d/m/Y') : '-' }}
                         </td>
-                        <td class="app-s-539">
+                        <td class="app-s-539" data-label="Thao tác">
                             @if($u->id !== auth()->id())
                             <div class="app-s-540">
                                 <form action="{{ route('admin.users.toggle', $u->id) }}" method="POST">

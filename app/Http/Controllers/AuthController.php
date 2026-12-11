@@ -58,7 +58,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Xử lý đăng ký tài khoản thành viên mới (kèm Mã PIN Smart OTP 6 số tự đặt)
+     * Xử lý đăng ký tài khoản thành viên mới
      */
     public function storeRegister(Request $request)
     {
@@ -66,7 +66,6 @@ class AuthController extends Controller
             'name' => 'required|string|max:100',
             'email' => 'required|email|max:150|unique:users,email',
             'password' => 'required|string|min:6|confirmed',
-            'security_pin' => 'required|digits:6',
         ], [
             'name.required' => 'Vui lòng nhập họ và tên.',
             'email.required' => 'Vui lòng nhập địa chỉ email.',
@@ -75,15 +74,12 @@ class AuthController extends Controller
             'password.required' => 'Vui lòng nhập mật khẩu.',
             'password.min' => 'Mật khẩu phải có ít nhất 6 ký tự.',
             'password.confirmed' => 'Xác nhận mật khẩu không khớp.',
-            'security_pin.required' => 'Vui lòng tự đặt Mã PIN Smart OTP 6 số để khôi phục mật khẩu khi quên.',
-            'security_pin.digits' => 'Mã PIN Smart OTP phải gồm đúng 6 chữ số.',
         ]);
 
         $user = User::create([
             'name' => trim($request->input('name')),
             'email' => mb_strtolower(trim($request->input('email'))),
             'password' => Hash::make($request->input('password')),
-            'security_pin' => Hash::make(trim($request->input('security_pin'))),
             'role' => 'user',
             'is_active' => true,
             'role_title' => 'Thành viên',
@@ -206,7 +202,7 @@ class AuthController extends Controller
             ]);
         }
 
-        return redirect()->route('home')->with('success', 'Bạn đã đăng xuất an toàn.');
+        return redirect()->route('home')->with('toast_success', 'Đã đăng xuất an toàn.');
     }
 
     /**
@@ -218,179 +214,99 @@ class AuthController extends Controller
     }
 
     /**
-     * Đặt lại mật khẩu ngay lập tức bằng Mã PIN Smart OTP 6 số do người dùng tự đặt
+     * Gửi mã xác nhận 6 số về Email đã đăng ký (Quên mật khẩu)
      */
-    public function resetPasswordWithPin(Request $request)
+    public function sendResetCode(Request $request)
     {
         $request->validate([
-            'email'        => 'required|email',
-            'security_pin' => 'required|digits:6',
-            'password'     => 'required|string|min:6|confirmed',
+            'email' => 'required|email',
         ], [
-            'email.required'        => 'Vui lòng nhập email đã đăng ký.',
-            'email.email'           => 'Email không đúng định dạng.',
-            'security_pin.required' => 'Vui lòng nhập Mã PIN 6 số.',
-            'security_pin.digits'   => 'Mã PIN phải gồm đúng 6 chữ số.',
-            'password.required'     => 'Vui lòng nhập mật khẩu mới.',
-            'password.min'          => 'Mật khẩu mới phải có ít nhất 6 ký tự.',
-            'password.confirmed'    => 'Xác nhận mật khẩu mới không khớp.',
+            'email.required' => 'Vui lòng nhập email đã đăng ký.',
+            'email.email'    => 'Địa chỉ email không hợp lệ.',
         ]);
 
         $email = mb_strtolower(trim($request->input('email')));
-        $throttleKey = 'pin-reset:' . $email . '|' . $request->ip();
-
-        if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts($throttleKey, 5)) {
-            $seconds = \Illuminate\Support\Facades\RateLimiter::availableIn($throttleKey);
-            $minutes = (int) ceil($seconds / 60);
-            return back()->withInput()->with('pin_error', "Bạn đã nhập sai Mã PIN quá 5 lần. Vui lòng thử lại sau {$minutes} phút.");
-        }
-
         $user = User::where('email', $email)->first();
-        if (!$user || empty($user->security_pin)) {
-            \Illuminate\Support\Facades\RateLimiter::hit($throttleKey, 900);
-            return back()->withInput()->with('pin_error', 'Email không tồn tại hoặc tài khoản này chưa thiết lập Mã PIN Smart OTP 6 số.');
-        }
 
-        if (!Hash::check(trim($request->input('security_pin')), $user->security_pin)) {
-            \Illuminate\Support\Facades\RateLimiter::hit($throttleKey, 900);
-            return back()->withInput()->with('pin_error', 'Mã PIN 6 số không chính xác!');
-        }
-
-        \Illuminate\Support\Facades\RateLimiter::clear($throttleKey);
-
-        $user->password = Hash::make($request->input('password'));
-        $user->save();
-
-        $loginRoute = $user->isAdmin() ? 'admin.login' : 'login';
-        return redirect()->route($loginRoute)->with('success', 'Đặt lại mật khẩu bằng Mã PIN Smart OTP thành công! Bạn có thể đăng nhập ngay.');
-    }
-
-    /**
-     * Thành viên gửi yêu cầu nhờ Admin cấp link đặt lại mật khẩu (khi quên cả Mã PIN)
-     */
-    public function requestAdminReset(Request $request)
-    {
-        $request->validate([
-            'email'   => 'required|email',
-            'contact' => 'required|string|max:120',
-        ], [
-            'email.required'   => 'Vui lòng nhập email tài khoản của bạn.',
-            'email.email'      => 'Email không đúng định dạng.',
-            'contact.required' => 'Vui lòng nhập SĐT hoặc Zalo để Admin gửi lại link đặt lại mật khẩu.',
-        ]);
-
-        $email = mb_strtolower(trim($request->input('email')));
-        $contact = trim($request->input('contact'));
-        $throttleKey = 'admin-reset-req:' . $email . '|' . $request->ip();
-
-        if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts($throttleKey, 2)) {
-            return back()->withInput()->with('support_error', 'Bạn vừa gửi yêu cầu rồi, vui lòng đợi vài phút để Admin xử lý.');
-        }
-
-        $user = User::where('email', $email)->first();
         if (!$user) {
-            return back()->withInput()->with('support_error', 'Không tìm thấy tài khoản nào sử dụng email này.');
+            return back()->withInput()->with('email_error', 'Không tìm thấy tài khoản nào sử dụng email này!');
         }
 
-        \Illuminate\Support\Facades\RateLimiter::hit($throttleKey, 300);
+        $code = (string) random_int(100000, 999999);
 
-        $claimId = \Illuminate\Support\Str::random(32);
-        \App\Models\PasswordResetRequest::create([
-            'user_id'  => $user->id,
-            'email'    => $email,
-            'contact'  => $contact,
-            'claim_id' => $claimId,
-            'status'   => 'pending',
-        ]);
+        \Illuminate\Support\Facades\DB::table('password_reset_tokens')->updateOrInsert(
+            ['email' => $email],
+            ['token' => Hash::make($code), 'created_at' => now()]
+        );
 
-        \Illuminate\Support\Facades\Cache::put("pwd_support_claim_{$claimId}", [
-            'status'  => 'pending',
-            'email'   => $email,
-            'contact' => $contact,
-            'token'   => null,
-        ], now()->addMinutes(30));
-        \Illuminate\Support\Facades\Cache::put("pwd_support_latest_claim_{$email}", $claimId, now()->addMinutes(30));
-        session(['pwd_support_claim' => ['claim_id' => $claimId, 'email' => $email, 'contact' => $contact]]);
+        $brandName = trim((string) \App\Models\Setting::get('mail_from_name', '')) ?: $request->getHost();
+        $resetUrl = route('password.reset.form', ['email' => $email]);
+        $html = "
+            <div style='font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 28px 24px; border: 1px solid #e2e8f0; border-radius: 14px; background: #ffffff;'>
+                <div style='font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #2563eb; margin-bottom: 6px;'>Xác minh bảo mật • {$brandName}</div>
+                <h2 style='color: #0f172a; margin: 0 0 14px; font-size: 20px;'>Mã OTP đặt lại mật khẩu</h2>
+                <p style='color: #334155; font-size: 14px; line-height: 1.6; margin: 0 0 10px;'>Xin chào <strong>{$user->name}</strong>,</p>
+                <p style='color: #334155; font-size: 14px; line-height: 1.6; margin: 0 0 16px;'>Hệ thống nhận được yêu cầu khôi phục mật khẩu cho tài khoản <strong>{$email}</strong>. Vui lòng sử dụng mã OTP 6 số bên dưới:</p>
+                <div style='font-size: 30px; font-weight: 800; letter-spacing: 8px; color: #1d4ed8; background: #eff6ff; border: 1px dashed #93c5fd; padding: 16px 20px; border-radius: 10px; text-align: center; margin: 18px 0;'>{$code}</div>
+                <p style='font-size: 13px; color: #64748b; line-height: 1.5; margin: 0 0 18px;'>Mã có hiệu lực trong <strong>15 phút</strong>. Tuyệt đối không chia sẻ mã này cho bất kỳ ai. Nếu bạn không yêu cầu đặt lại mật khẩu, vui lòng bỏ qua email này.</p>
+                <p style='margin: 0;'><a href='{$resetUrl}' style='display:inline-block; padding: 11px 22px; background:#2563eb; color:#ffffff; text-decoration:none; border-radius:8px; font-weight:600; font-size:14px;'>Đặt lại mật khẩu ngay</a></p>
+            </div>
+        ";
 
-        $targetRoles = $user->role === 'user' ? ['admin', 'subadmin'] : ['admin'];
-        $handlers = User::whereIn('role', $targetRoles)->get();
-        foreach ($handlers as $handler) {
-            \App\Models\UserNotification::create([
-                'user_id'    => $handler->id,
-                'actor_name' => $user->name,
-                'type'       => 'password_support',
-                'message'    => "nhờ cấp lại mật khẩu ({$user->email} • Zalo/SĐT: {$contact})",
-            ]);
+        $mailResult = \App\Services\MailConfigService::sendOtpEmail(
+            $email,
+            "Mã OTP đặt lại mật khẩu: {$code} ({$brandName})",
+            $html,
+            $code
+        );
+
+        if (!$mailResult['ok']) {
+            return back()->withInput()->with('email_error', $mailResult['message']);
         }
 
-        return back()->with('support_success', 'Đã gửi yêu cầu tới Admin! Hệ thống đang chờ Admin bấm duyệt và sẽ tự động chuyển bạn sang trang đặt lại mật khẩu.');
+        $successMsg = !empty($mailResult['local_preview'])
+            ? "Chưa cấu hình SMTP trên local — Mã xác nhận test của bạn là: {$code} (cũng đã lưu trong laravel.log)."
+            : 'Mã xác nhận 6 số đã được gửi về email ' . $email . '. Vui lòng kiểm tra hộp thư (hoặc thư mục Spam).';
+
+        return redirect()->route('password.reset.form', ['email' => $email])
+            ->with('success', $successMsg);
     }
 
     /**
-     * Kiểm tra trạng thái duyệt cấp lại mật khẩu tự động cho trình duyệt đang chờ
+     * Giao diện nhập mã xác nhận OTP Email và mật khẩu mới
      */
-    public function checkAdminResetStatus()
+    public function resetPasswordForm(Request $request)
     {
-        $claim = session('pwd_support_claim');
-        if (!$claim || empty($claim['claim_id'])) {
-            return response()->json(['approved' => false]);
-        }
-
-        $data = \Illuminate\Support\Facades\Cache::get("pwd_support_claim_{$claim['claim_id']}");
-        if (!is_array($data) || ($data['status'] ?? '') !== 'approved' || empty($data['token'])) {
-            return response()->json(['approved' => false]);
-        }
-
-        return response()->json([
-            'approved'     => true,
-            'redirect_url' => route('password.reset.token', [
-                'token' => $data['token'],
-                'email' => $data['email'],
-            ]),
-        ]);
+        $email = $request->query('email', old('email', ''));
+        return view('pages.reset-password', compact('email'));
     }
 
     /**
-     * Giao diện đặt lại mật khẩu qua Link 1 lần do Admin cấp
+     * Xác nhận mã OTP 6 số từ Email và đổi mật khẩu mới
      */
-    public function showTokenResetForm(Request $request, string $token)
-    {
-        $email = mb_strtolower(trim((string) $request->query('email', '')));
-        return view('pages.reset-password-link', compact('token', 'email'));
-    }
-
-    /**
-     * Xử lý đổi mật khẩu mới từ Link 1 lần do Admin cấp
-     */
-    public function resetPasswordByToken(Request $request)
+    public function resetPassword(Request $request)
     {
         $request->validate([
-            'token'        => 'required|string',
-            'email'        => 'required|email',
-            'password'     => 'required|string|min:6|confirmed',
-            'security_pin' => 'nullable|digits:6',
+            'email'    => 'required|email',
+            'code'     => 'required|string|size:6',
+            'password' => 'required|string|min:6|confirmed',
         ], [
-            'email.required'      => 'Thiếu thông tin email tài khoản.',
-            'password.required'   => 'Vui lòng nhập mật khẩu mới.',
-            'password.min'        => 'Mật khẩu mới phải có ít nhất 6 ký tự.',
-            'password.confirmed'  => 'Xác nhận mật khẩu mới không khớp.',
-            'security_pin.digits' => 'Mã PIN Smart OTP mới phải gồm đúng 6 chữ số.',
+            'email.required'     => 'Vui lòng nhập email.',
+            'code.required'      => 'Vui lòng nhập mã xác nhận 6 số.',
+            'code.size'          => 'Mã xác nhận phải gồm đúng 6 chữ số.',
+            'password.min'       => 'Mật khẩu mới phải có ít nhất 6 ký tự.',
+            'password.confirmed' => 'Xác nhận mật khẩu mới không khớp.',
         ]);
 
         $email = mb_strtolower(trim($request->input('email')));
         $record = \Illuminate\Support\Facades\DB::table('password_reset_tokens')->where('email', $email)->first();
 
-        if (!$record || !Hash::check(trim($request->input('token')), $record->token)) {
-            return back()->withInput()->with('error', 'Link đặt lại mật khẩu không hợp lệ hoặc đã được sử dụng!');
+        if (!$record || !Hash::check(trim($request->input('code')), $record->token)) {
+            return back()->withInput()->with('error', 'Mã xác nhận không chính xác!');
         }
 
-        if (\Carbon\Carbon::parse($record->created_at)->addMinutes(30)->isPast()) {
-            \Illuminate\Support\Facades\DB::table('password_reset_tokens')->where('email', $email)->delete();
-        \App\Models\PasswordResetRequest::where('email', $email)
-            ->whereIn('status', ['pending', 'approved'])
-            ->update(['status' => 'completed']);
-        session()->forget('pwd_support_claim');
-            return back()->withInput()->with('error', 'Link đặt lại mật khẩu đã hết hạn (quá 30 phút). Vui lòng nhờ Admin cấp lại link mới.');
+        if (\Carbon\Carbon::parse($record->created_at)->addMinutes(15)->isPast()) {
+            return back()->withInput()->with('error', 'Mã xác nhận đã hết hạn (quá 15 phút). Vui lòng gửi lại mã mới.');
         }
 
         $user = User::where('email', $email)->first();
@@ -399,18 +315,135 @@ class AuthController extends Controller
         }
 
         $user->password = Hash::make($request->input('password'));
-        if ($request->filled('security_pin')) {
-            $user->security_pin = Hash::make(trim($request->input('security_pin')));
-        }
         $user->save();
 
         \Illuminate\Support\Facades\DB::table('password_reset_tokens')->where('email', $email)->delete();
-        \App\Models\PasswordResetRequest::where('email', $email)
-            ->whereIn('status', ['pending', 'approved'])
-            ->update(['status' => 'completed']);
-        session()->forget('pwd_support_claim');
 
         $loginRoute = $user->isAdmin() ? 'admin.login' : 'login';
         return redirect()->route($loginRoute)->with('success', 'Đặt lại mật khẩu thành công! Bạn có thể đăng nhập bằng mật khẩu mới.');
+    }
+
+    /**
+     * Chuyển hướng người dùng sang trang đăng nhập Google OAuth 2.0
+     */
+    public function redirectToGoogle()
+    {
+        if (!\App\Services\GoogleAuthService::isConfigured()) {
+            return redirect()->route('login')->with('error', 'Đăng nhập bằng Google chưa được cấu hình Client ID / Secret trong Quản trị.');
+        }
+
+        $state = \Illuminate\Support\Str::random(40);
+        session(['google_oauth_state' => $state]);
+
+        $query = http_build_query([
+            'client_id'     => \App\Services\GoogleAuthService::getClientId(),
+            'redirect_uri'  => route('auth.google.callback'),
+            'response_type' => 'code',
+            'scope'         => 'openid email profile',
+            'state'         => $state,
+            'prompt'        => 'select_account',
+        ]);
+
+        return redirect()->away('https://accounts.google.com/o/oauth2/v2/auth?' . $query);
+    }
+
+    /**
+     * Xử lý callback từ Google sau khi người dùng xác thực tài khoản Gmail
+     */
+    public function handleGoogleCallback(Request $request)
+    {
+        if ($request->filled('error')) {
+            return redirect()->route('login')->with('error', 'Bạn đã hủy đăng nhập bằng Google.');
+        }
+
+        $sessionState = session()->pull('google_oauth_state');
+        if (!$sessionState || !hash_equals($sessionState, (string) $request->input('state'))) {
+            return redirect()->route('login')->with('error', 'Phiên đăng nhập Google không hợp lệ hoặc đã hết hạn. Vui lòng thử lại.');
+        }
+
+        $code = (string) $request->input('code');
+        if ($code === '') {
+            return redirect()->route('login')->with('error', 'Không nhận được mã xác thực từ Google.');
+        }
+
+        try {
+            $tokenResponse = \Illuminate\Support\Facades\Http::asForm()->timeout(15)->post('https://oauth2.googleapis.com/token', [
+                'code'          => $code,
+                'client_id'     => \App\Services\GoogleAuthService::getClientId(),
+                'client_secret' => \App\Services\GoogleAuthService::getClientSecret(),
+                'redirect_uri'  => route('auth.google.callback'),
+                'grant_type'    => 'authorization_code',
+            ]);
+
+            if (!$tokenResponse->successful() || empty($tokenResponse->json('access_token'))) {
+                return redirect()->route('login')->with('error', 'Không thể xác thực với Google. Vui lòng kiểm tra lại Client ID / Secret và Redirect URI.');
+            }
+
+            $userInfoResponse = \Illuminate\Support\Facades\Http::withToken($tokenResponse->json('access_token'))
+                ->timeout(15)
+                ->get('https://www.googleapis.com/oauth2/v3/userinfo');
+
+            if (!$userInfoResponse->successful()) {
+                return redirect()->route('login')->with('error', 'Không thể lấy thông tin tài khoản Google.');
+            }
+
+            $googleUser = $userInfoResponse->json();
+            $email = mb_strtolower(trim((string) ($googleUser['email'] ?? '')));
+            $googleId = (string) ($googleUser['sub'] ?? '');
+
+            if ($email === '' || $googleId === '' || empty($googleUser['email_verified'])) {
+                return redirect()->route('login')->with('error', 'Tài khoản Google chưa xác minh Email hợp lệ.');
+            }
+
+            $user = User::where('google_id', $googleId)
+                ->orWhere('email', $email)
+                ->first();
+
+            if ($user) {
+                if (!$user->is_active) {
+                    return redirect()->route('login')->with('error', 'Tài khoản của bạn hiện đang bị khóa.');
+                }
+
+                if ($user->role !== 'user') {
+                    return redirect()->route('admin.login')->with('error', 'Tài khoản quản trị vui lòng đăng nhập bằng mật khẩu tại cổng Quản trị.');
+                }
+
+                $dirty = false;
+                if (empty($user->google_id)) {
+                    $user->google_id = $googleId;
+                    $dirty = true;
+                }
+                if (empty($user->email_verified_at)) {
+                    $user->email_verified_at = now();
+                    $dirty = true;
+                }
+                if (empty($user->avatar) && !empty($googleUser['picture'])) {
+                    $user->avatar = $googleUser['picture'];
+                    $dirty = true;
+                }
+                if ($dirty) {
+                    $user->save();
+                }
+            } else {
+                $user = User::create([
+                    'name'              => trim((string) ($googleUser['name'] ?? explode('@', $email)[0])),
+                    'email'             => $email,
+                    'google_id'         => $googleId,
+                    'avatar'            => $googleUser['picture'] ?? null,
+                    'password'          => Hash::make(\Illuminate\Support\Str::random(32)),
+                    'role'              => 'user',
+                    'is_active'         => true,
+                    'email_verified_at' => now(),
+                ]);
+            }
+
+            Auth::login($user, true);
+            $request->session()->regenerate();
+
+            return redirect()->route('home')->with('success', 'Đăng nhập bằng Google thành công!');
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Google OAuth callback error: ' . $e->getMessage());
+            return redirect()->route('login')->with('error', 'Có lỗi kết nối tới Google. Vui lòng thử lại sau.');
+        }
     }
 }

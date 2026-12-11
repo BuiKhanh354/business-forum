@@ -1,9 +1,17 @@
+@php
+  $currentThemeMode = session('theme_mode', $siteSettings['theme_mode'] ?? 'light');
+  $isDarkMode = in_array($currentThemeMode, ['dark', 'legacy_dark', 'vesper', 'oled_dark'], true);
+  $darkVariant = $currentThemeMode === 'legacy_dark'
+      ? 'legacy'
+      : ($currentThemeMode === 'vesper' ? 'vesper' : ($currentThemeMode === 'oled_dark' ? 'oled' : ''));
+@endphp
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" @if($isDarkMode) data-theme="dark" @if($darkVariant !== '') data-dark-variant="{{ $darkVariant }}" @endif @endif>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <script src="{{ asset('js/theme-init.js') }}?v={{ filemtime(public_path('js/theme-init.js')) }}"></script>
     <title>Cổng Quản Trị - {{ $siteSettings['site_name'] ?? 'KẾT NỐI' }}</title>
 
     @if(!empty($siteSettings['site_favicon']))

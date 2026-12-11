@@ -4,6 +4,81 @@
    Áp dụng khi [data-theme="dark"] hoặc body.theme-dark
    ========================================================================== */
 
+/* 0. BIẾN MÀU CỐT LÕI CHO 4 CHẾ ĐỘ TỐI */
+[data-theme="dark"], body.theme-dark {
+  --obsidian: #f8fafc !important;
+  --obsidian-surface: #0b1120 !important;
+  --bg-app: #080c16 !important;
+  --bg-card: #111a2e !important;
+  --bg-subtle: #19243d !important;
+  --bg-hover: #223254 !important;
+  --text-title: #f8fafc !important;
+  --text-body: #cbd5e1 !important;
+  --text-muted: #94a3b8 !important;
+  --text-light-muted: #64748b !important;
+  --border-card: #202d48 !important;
+  --border-light: #162035 !important;
+  --executive-blue-light: rgba(37, 99, 235, 0.22) !important;
+  --executive-blue-border: rgba(37, 99, 235, 0.45) !important;
+  --gold-light: rgba(217, 119, 6, 0.22) !important;
+}
+
+[data-dark-variant="legacy"], body.theme-legacy-dark {
+  --obsidian: #e3e3e3 !important;
+  --obsidian-surface: #1e1f20 !important;
+  --bg-app: #131314 !important;
+  --bg-card: #1e1f20 !important;
+  --bg-subtle: #282a2c !important;
+  --bg-hover: #303235 !important;
+  --text-title: #e3e3e3 !important;
+  --text-body: #d0d2d6 !important;
+  --text-muted: #9aa0a6 !important;
+  --text-light-muted: #80868b !important;
+  --border-card: #2e3033 !important;
+  --border-light: #26282b !important;
+  --executive-blue-light: rgba(168, 199, 250, 0.14) !important;
+  --executive-blue-border: rgba(168, 199, 250, 0.35) !important;
+  --gold-light: rgba(251, 191, 36, 0.16) !important;
+}
+
+[data-dark-variant="vesper"], body.theme-vesper-dark {
+  --obsidian: #f5f5f5 !important;
+  --obsidian-surface: #161616 !important;
+  --bg-app: #101010 !important;
+  --bg-card: #161616 !important;
+  --bg-subtle: #202020 !important;
+  --bg-hover: #282828 !important;
+  --text-title: #f5f5f5 !important;
+  --text-body: #d4d4d4 !important;
+  --text-muted: #a0a0a0 !important;
+  --text-light-muted: #7e7e7e !important;
+  --border-card: #262626 !important;
+  --border-light: #1e1e1e !important;
+  --executive-blue: #ffc799 !important;
+  --primary-blue: #ffc799 !important;
+  --executive-blue-light: rgba(255, 199, 153, 0.14) !important;
+  --executive-blue-border: rgba(255, 199, 153, 0.35) !important;
+  --gold-light: rgba(255, 199, 153, 0.18) !important;
+}
+
+[data-dark-variant="oled"], body.theme-oled-dark {
+  --obsidian: #f4f4f5 !important;
+  --obsidian-surface: #101012 !important;
+  --bg-app: #070708 !important;
+  --bg-card: #101012 !important;
+  --bg-subtle: #18181b !important;
+  --bg-hover: #202024 !important;
+  --text-title: #f4f4f5 !important;
+  --text-body: #d4d4d8 !important;
+  --text-muted: #8e8e93 !important;
+  --text-light-muted: #71717a !important;
+  --border-card: #242429 !important;
+  --border-light: #1a1a1e !important;
+  --executive-blue-light: rgba(59, 130, 246, 0.2) !important;
+  --executive-blue-border: rgba(59, 130, 246, 0.42) !important;
+  --gold-light: rgba(217, 119, 6, 0.2) !important;
+}
+
 /* 1. KHUNG TRANG TOÀN CỤC & THANH CUỘN */
 [data-theme="dark"],
 body.theme-dark {
@@ -365,30 +440,30 @@ body.theme-dark .modal-dialog,
 body.theme-dark .modal-content,
 body.theme-dark #proposalDetailModal > div,
 body.theme-dark #viewCommentModal > div {
-  background-color: #111a2e !important;
-  color: #cbd5e1 !important;
-  border-color: #202d48 !important;
+  background-color: var(--bg-card, #111a2e) !important;
+  color: var(--text-body, #cbd5e1) !important;
+  border-color: var(--border-card, #202d48) !important;
 }
 
 [data-theme="dark"] .modal-header,
 [data-theme="dark"] .modal-footer,
 body.theme-dark .modal-header,
 body.theme-dark .modal-footer {
-  background-color: #19243d !important;
-  border-color: #202d48 !important;
+  background-color: var(--bg-subtle, #19243d) !important;
+  border-color: var(--border-card, #202d48) !important;
 }
 
 [data-theme="dark"] #modalMessageContent,
 body.theme-dark #modalMessageContent {
-  background-color: #19243d !important;
-  color: #cbd5e1 !important;
-  border-color: #202d48 !important;
+  background-color: var(--bg-subtle, #19243d) !important;
+  color: var(--text-body, #cbd5e1) !important;
+  border-color: var(--border-card, #202d48) !important;
 }
 
 [data-theme="dark"] #modalAttachmentWrapper,
 body.theme-dark #modalAttachmentWrapper {
-  background-color: #19243d !important;
-  border-color: #202d48 !important;
+  background-color: transparent !important;
+  border-color: var(--border-card, #202d48) !important;
 }
 
 /* 8. BÀI VIẾT & LINK PREVIEW NGOÀI TRANG CHỦ */
@@ -781,4 +856,695 @@ body.theme-dark .modal-content select {
 body.theme-dark .modal-content input::placeholder,
 body.theme-dark .modal-content textarea::placeholder {
   color: var(--text-muted) !important;
+}
+
+/* ==========================================================================
+   LEGACY DARK (ANTIGRAVITY) — THAN CHÌ TRUNG TÍNH DỊU MẮT
+   Áp dụng khi [data-dark-variant="legacy"] hoặc body.theme-legacy-dark
+   ========================================================================== */
+[data-dark-variant="legacy"],
+body.theme-legacy-dark {
+  background-color: #131314 !important;
+  color: #d0d2d6 !important;
+}
+
+[data-dark-variant="legacy"] h1,
+[data-dark-variant="legacy"] h2,
+[data-dark-variant="legacy"] h3,
+[data-dark-variant="legacy"] h4,
+[data-dark-variant="legacy"] h5,
+[data-dark-variant="legacy"] h6,
+[data-dark-variant="legacy"] .forum-main-title,
+[data-dark-variant="legacy"] .post-main-title,
+[data-dark-variant="legacy"] .author-name-text,
+[data-dark-variant="legacy"] .widget-card-title,
+[data-dark-variant="legacy"] .preview-title-row,
+[data-dark-variant="legacy"] .modal-title,
+[data-dark-variant="legacy"] .brand-name,
+[data-dark-variant="legacy"] .theme-section-title,
+body.theme-legacy-dark h1,
+body.theme-legacy-dark h2,
+body.theme-legacy-dark h3,
+body.theme-legacy-dark h4,
+body.theme-legacy-dark h5,
+body.theme-legacy-dark h6,
+body.theme-legacy-dark .forum-main-title,
+body.theme-legacy-dark .post-main-title,
+body.theme-legacy-dark .author-name-text,
+body.theme-legacy-dark .widget-card-title,
+body.theme-legacy-dark .preview-title-row,
+body.theme-legacy-dark .modal-title,
+body.theme-legacy-dark .brand-name,
+body.theme-legacy-dark .theme-section-title {
+  color: #e3e3e3 !important;
+}
+
+[data-dark-variant="legacy"] p,
+[data-dark-variant="legacy"] .post-excerpt-text,
+[data-dark-variant="legacy"] .rules-text,
+body.theme-legacy-dark p,
+body.theme-legacy-dark .post-excerpt-text,
+body.theme-legacy-dark .rules-text {
+  color: #d0d2d6 !important;
+}
+
+[data-dark-variant="legacy"] .text-muted,
+[data-dark-variant="legacy"] .forum-subtitle,
+[data-dark-variant="legacy"] .post-time-text,
+[data-dark-variant="legacy"] .preview-desc-row,
+[data-dark-variant="legacy"] .preview-url-subtext,
+[data-dark-variant="legacy"] .post-metric-item,
+body.theme-legacy-dark .text-muted,
+body.theme-legacy-dark .forum-subtitle,
+body.theme-legacy-dark .post-time-text,
+body.theme-legacy-dark .preview-desc-row,
+body.theme-legacy-dark .preview-url-subtext,
+body.theme-legacy-dark .post-metric-item {
+  color: #9aa0a6 !important;
+}
+
+[data-dark-variant="legacy"] .card,
+[data-dark-variant="legacy"] .widget-card,
+[data-dark-variant="legacy"] .post-card,
+[data-dark-variant="legacy"] .app-sidebar,
+[data-dark-variant="legacy"] .site-header,
+[data-dark-variant="legacy"] .app-site-footer,
+[data-dark-variant="legacy"] .modal-dialog,
+[data-dark-variant="legacy"] .modal-content,
+[data-dark-variant="legacy"] .notif-dropdown-menu,
+[data-dark-variant="legacy"] table,
+[data-dark-variant="legacy"] tbody tr,
+[data-dark-variant="legacy"] .theme-mode-option,
+[data-dark-variant="legacy"] .theme-preset-btn,
+[data-dark-variant="legacy"] .tab-nav-btn,
+[data-dark-variant="legacy"] .cat-pill,
+[data-dark-variant="legacy"] .radius-option-btn,
+[data-dark-variant="legacy"] .cover-quick-card,
+[data-dark-variant="legacy"] .avatar-quick-card,
+body.theme-legacy-dark .card,
+body.theme-legacy-dark .widget-card,
+body.theme-legacy-dark .post-card,
+body.theme-legacy-dark .app-sidebar,
+body.theme-legacy-dark .site-header,
+body.theme-legacy-dark .app-site-footer,
+body.theme-legacy-dark .modal-dialog,
+body.theme-legacy-dark .modal-content,
+body.theme-legacy-dark .notif-dropdown-menu,
+body.theme-legacy-dark table,
+body.theme-legacy-dark tbody tr,
+body.theme-legacy-dark .theme-mode-option,
+body.theme-legacy-dark .theme-preset-btn,
+body.theme-legacy-dark .tab-nav-btn,
+body.theme-legacy-dark .cat-pill,
+body.theme-legacy-dark .radius-option-btn,
+body.theme-legacy-dark .cover-quick-card,
+body.theme-legacy-dark .avatar-quick-card {
+  background-color: #1e1f20 !important;
+  border-color: #2e3033 !important;
+  color: #d0d2d6 !important;
+}
+
+[data-dark-variant="legacy"] .modal-header,
+[data-dark-variant="legacy"] .modal-footer,
+[data-dark-variant="legacy"] .notif-header,
+[data-dark-variant="legacy"] .notif-filter-tabs,
+[data-dark-variant="legacy"] .notif-footer,
+[data-dark-variant="legacy"] thead th,
+body.theme-legacy-dark .modal-header,
+body.theme-legacy-dark .modal-footer,
+body.theme-legacy-dark .notif-header,
+body.theme-legacy-dark .notif-filter-tabs,
+body.theme-legacy-dark .notif-footer,
+body.theme-legacy-dark thead th {
+  background-color: #18191a !important;
+  border-color: #2e3033 !important;
+}
+
+[data-dark-variant="legacy"] input[type="text"],
+[data-dark-variant="legacy"] input[type="email"],
+[data-dark-variant="legacy"] input[type="url"],
+[data-dark-variant="legacy"] input[type="password"],
+[data-dark-variant="legacy"] input[type="search"],
+[data-dark-variant="legacy"] input[type="number"],
+[data-dark-variant="legacy"] textarea,
+[data-dark-variant="legacy"] select,
+[data-dark-variant="legacy"] .attached-preview-box,
+[data-dark-variant="legacy"] .community-note-box,
+[data-dark-variant="legacy"] .btn-light,
+[data-dark-variant="legacy"] .btn-corp-outline,
+[data-dark-variant="legacy"] .social-link-item,
+[data-dark-variant="legacy"] .social-connect-btn,
+[data-dark-variant="legacy"] .notif-item.unread,
+[data-dark-variant="legacy"] .comment-login-gate,
+body.theme-legacy-dark input[type="text"],
+body.theme-legacy-dark input[type="email"],
+body.theme-legacy-dark input[type="url"],
+body.theme-legacy-dark input[type="password"],
+body.theme-legacy-dark input[type="search"],
+body.theme-legacy-dark input[type="number"],
+body.theme-legacy-dark textarea,
+body.theme-legacy-dark select,
+body.theme-legacy-dark .attached-preview-box,
+body.theme-legacy-dark .community-note-box,
+body.theme-legacy-dark .btn-light,
+body.theme-legacy-dark .btn-corp-outline,
+body.theme-legacy-dark .social-link-item,
+body.theme-legacy-dark .social-connect-btn,
+body.theme-legacy-dark .notif-item.unread,
+body.theme-legacy-dark .comment-login-gate {
+  background-color: #282a2c !important;
+  border-color: #333537 !important;
+  color: #e3e3e3 !important;
+}
+
+[data-dark-variant="legacy"] .nav-item:hover,
+[data-dark-variant="legacy"] .cat-pill:hover,
+[data-dark-variant="legacy"] .tab-nav-btn:hover,
+[data-dark-variant="legacy"] .theme-preset-btn:hover,
+[data-dark-variant="legacy"] .btn-light:hover,
+[data-dark-variant="legacy"] .btn-corp-outline:hover,
+[data-dark-variant="legacy"] .notif-item:hover,
+[data-dark-variant="legacy"] tbody tr:hover td,
+body.theme-legacy-dark .nav-item:hover,
+body.theme-legacy-dark .cat-pill:hover,
+body.theme-legacy-dark .tab-nav-btn:hover,
+body.theme-legacy-dark .theme-preset-btn:hover,
+body.theme-legacy-dark .btn-light:hover,
+body.theme-legacy-dark .btn-corp-outline:hover,
+body.theme-legacy-dark .notif-item:hover,
+body.theme-legacy-dark tbody tr:hover td {
+  background-color: #282a2c !important;
+  color: #e3e3e3 !important;
+}
+
+[data-dark-variant="legacy"] .theme-mode-option.active,
+[data-dark-variant="legacy"] .theme-preset-btn.active,
+[data-dark-variant="legacy"] .radius-option-btn.active,
+body.theme-legacy-dark .theme-mode-option.active,
+body.theme-legacy-dark .theme-preset-btn.active,
+body.theme-legacy-dark .radius-option-btn.active {
+  background-color: #282a2c !important;
+  border-color: #8ab4f8 !important;
+}
+
+[data-theme="dark"] .theme-picker-dropdown,
+body.theme-dark .theme-picker-dropdown {
+  background-color: #111a2e !important;
+  border-color: #202d48 !important;
+}
+[data-theme="dark"] .theme-picker-item,
+body.theme-dark .theme-picker-item {
+  color: #cbd5e1 !important;
+}
+[data-theme="dark"] .theme-picker-item:hover,
+body.theme-dark .theme-picker-item:hover {
+  background-color: #19243d !important;
+}
+[data-dark-variant="legacy"] .theme-picker-dropdown,
+body.theme-legacy-dark .theme-picker-dropdown {
+  background-color: #1e1f20 !important;
+  border-color: #2e3033 !important;
+}
+[data-dark-variant="legacy"] .theme-picker-item,
+body.theme-legacy-dark .theme-picker-item {
+  color: #d0d2d6 !important;
+}
+[data-dark-variant="legacy"] .theme-picker-item:hover,
+body.theme-legacy-dark .theme-picker-item:hover {
+  background-color: #282a2c !important;
+}
+[data-dark-variant="legacy"] .theme-picker-item.active,
+body.theme-legacy-dark .theme-picker-item.active {
+  background-color: rgba(168, 199, 250, 0.14) !important;
+  color: #a8c7fa !important;
+}
+
+[data-dark-variant="legacy"] .app-container,
+[data-dark-variant="legacy"] .app-main,
+[data-dark-variant="legacy"] .main-content-scroll,
+body.theme-legacy-dark .app-container,
+body.theme-legacy-dark .app-main,
+body.theme-legacy-dark .main-content-scroll {
+  background-color: #131314 !important;
+  color: #d0d2d6 !important;
+}
+
+[data-dark-variant="legacy"] .main-topbar,
+[data-dark-variant="legacy"] .mobile-bottom-nav,
+body.theme-legacy-dark .main-topbar,
+body.theme-legacy-dark .mobile-bottom-nav {
+  background-color: #1e1f20 !important;
+  border-color: #2e3033 !important;
+}
+
+[data-dark-variant="legacy"] .topbar-search-box input,
+[data-dark-variant="legacy"] .median-icon-btn,
+body.theme-legacy-dark .topbar-search-box input,
+body.theme-legacy-dark .median-icon-btn {
+  background-color: #282a2c !important;
+  border-color: #333537 !important;
+  color: #e3e3e3 !important;
+}
+
+/* ==========================================================================
+   VESPER DARK — NỀN ĐEN TỐI GIẢN #101010 + HỔ PHÁCH ẤM #FFC799
+   Áp dụng khi [data-dark-variant="vesper"] hoặc body.theme-vesper-dark
+   ========================================================================== */
+[data-dark-variant="vesper"],
+body.theme-vesper-dark,
+[data-dark-variant="vesper"] .app-container,
+[data-dark-variant="vesper"] .app-main,
+[data-dark-variant="vesper"] .main-content-scroll,
+body.theme-vesper-dark .app-container,
+body.theme-vesper-dark .app-main,
+body.theme-vesper-dark .main-content-scroll {
+  background-color: #101010 !important;
+  color: #d4d4d4 !important;
+}
+
+[data-dark-variant="vesper"] h1,
+[data-dark-variant="vesper"] h2,
+[data-dark-variant="vesper"] h3,
+[data-dark-variant="vesper"] h4,
+[data-dark-variant="vesper"] h5,
+[data-dark-variant="vesper"] h6,
+[data-dark-variant="vesper"] .forum-main-title,
+[data-dark-variant="vesper"] .post-main-title,
+[data-dark-variant="vesper"] .author-name-text,
+[data-dark-variant="vesper"] .widget-card-title,
+[data-dark-variant="vesper"] .preview-title-row,
+[data-dark-variant="vesper"] .modal-title,
+[data-dark-variant="vesper"] .brand-name,
+[data-dark-variant="vesper"] .theme-section-title,
+body.theme-vesper-dark h1,
+body.theme-vesper-dark h2,
+body.theme-vesper-dark h3,
+body.theme-vesper-dark h4,
+body.theme-vesper-dark h5,
+body.theme-vesper-dark h6,
+body.theme-vesper-dark .forum-main-title,
+body.theme-vesper-dark .post-main-title,
+body.theme-vesper-dark .author-name-text,
+body.theme-vesper-dark .widget-card-title,
+body.theme-vesper-dark .preview-title-row,
+body.theme-vesper-dark .modal-title,
+body.theme-vesper-dark .brand-name,
+body.theme-vesper-dark .theme-section-title {
+  color: #f5f5f5 !important;
+}
+
+[data-dark-variant="vesper"] p,
+[data-dark-variant="vesper"] .post-excerpt-text,
+[data-dark-variant="vesper"] .rules-text,
+body.theme-vesper-dark p,
+body.theme-vesper-dark .post-excerpt-text,
+body.theme-vesper-dark .rules-text {
+  color: #d4d4d4 !important;
+}
+
+[data-dark-variant="vesper"] .text-muted,
+[data-dark-variant="vesper"] .forum-subtitle,
+[data-dark-variant="vesper"] .post-time-text,
+[data-dark-variant="vesper"] .preview-desc-row,
+[data-dark-variant="vesper"] .preview-url-subtext,
+[data-dark-variant="vesper"] .post-metric-item,
+body.theme-vesper-dark .text-muted,
+body.theme-vesper-dark .forum-subtitle,
+body.theme-vesper-dark .post-time-text,
+body.theme-vesper-dark .preview-desc-row,
+body.theme-vesper-dark .preview-url-subtext,
+body.theme-vesper-dark .post-metric-item {
+  color: #a0a0a0 !important;
+}
+
+[data-dark-variant="vesper"] .card,
+[data-dark-variant="vesper"] .widget-card,
+[data-dark-variant="vesper"] .post-card,
+[data-dark-variant="vesper"] .app-sidebar,
+[data-dark-variant="vesper"] .main-topbar,
+[data-dark-variant="vesper"] .mobile-bottom-nav,
+[data-dark-variant="vesper"] .site-header,
+[data-dark-variant="vesper"] .app-site-footer,
+[data-dark-variant="vesper"] .modal-dialog,
+[data-dark-variant="vesper"] .modal-content,
+[data-dark-variant="vesper"] .notif-dropdown-menu,
+[data-dark-variant="vesper"] .theme-picker-dropdown,
+[data-dark-variant="vesper"] table,
+[data-dark-variant="vesper"] tbody tr,
+[data-dark-variant="vesper"] .theme-mode-option,
+[data-dark-variant="vesper"] .theme-preset-btn,
+[data-dark-variant="vesper"] .tab-nav-btn,
+[data-dark-variant="vesper"] .cat-pill,
+[data-dark-variant="vesper"] .radius-option-btn,
+[data-dark-variant="vesper"] .cover-quick-card,
+[data-dark-variant="vesper"] .avatar-quick-card,
+body.theme-vesper-dark .card,
+body.theme-vesper-dark .widget-card,
+body.theme-vesper-dark .post-card,
+body.theme-vesper-dark .app-sidebar,
+body.theme-vesper-dark .main-topbar,
+body.theme-vesper-dark .mobile-bottom-nav,
+body.theme-vesper-dark .site-header,
+body.theme-vesper-dark .app-site-footer,
+body.theme-vesper-dark .modal-dialog,
+body.theme-vesper-dark .modal-content,
+body.theme-vesper-dark .notif-dropdown-menu,
+body.theme-vesper-dark .theme-picker-dropdown,
+body.theme-vesper-dark table,
+body.theme-vesper-dark tbody tr,
+body.theme-vesper-dark .theme-mode-option,
+body.theme-vesper-dark .theme-preset-btn,
+body.theme-vesper-dark .tab-nav-btn,
+body.theme-vesper-dark .cat-pill,
+body.theme-vesper-dark .radius-option-btn,
+body.theme-vesper-dark .cover-quick-card,
+body.theme-vesper-dark .avatar-quick-card {
+  background-color: #161616 !important;
+  border-color: #262626 !important;
+  color: #d4d4d4 !important;
+}
+
+[data-dark-variant="vesper"] .modal-header,
+[data-dark-variant="vesper"] .modal-footer,
+[data-dark-variant="vesper"] .notif-header,
+[data-dark-variant="vesper"] .notif-filter-tabs,
+[data-dark-variant="vesper"] .notif-footer,
+[data-dark-variant="vesper"] thead th,
+body.theme-vesper-dark .modal-header,
+body.theme-vesper-dark .modal-footer,
+body.theme-vesper-dark .notif-header,
+body.theme-vesper-dark .notif-filter-tabs,
+body.theme-vesper-dark .notif-footer,
+body.theme-vesper-dark thead th {
+  background-color: #121212 !important;
+  border-color: #262626 !important;
+}
+
+[data-dark-variant="vesper"] input[type="text"],
+[data-dark-variant="vesper"] input[type="email"],
+[data-dark-variant="vesper"] input[type="url"],
+[data-dark-variant="vesper"] input[type="password"],
+[data-dark-variant="vesper"] input[type="search"],
+[data-dark-variant="vesper"] input[type="number"],
+[data-dark-variant="vesper"] textarea,
+[data-dark-variant="vesper"] select,
+[data-dark-variant="vesper"] .topbar-search-box input,
+[data-dark-variant="vesper"] .median-icon-btn,
+[data-dark-variant="vesper"] .attached-preview-box,
+[data-dark-variant="vesper"] .community-note-box,
+[data-dark-variant="vesper"] .btn-light,
+[data-dark-variant="vesper"] .btn-corp-outline,
+[data-dark-variant="vesper"] .social-link-item,
+[data-dark-variant="vesper"] .social-connect-btn,
+[data-dark-variant="vesper"] .notif-item.unread,
+[data-dark-variant="vesper"] .comment-login-gate,
+body.theme-vesper-dark input[type="text"],
+body.theme-vesper-dark input[type="email"],
+body.theme-vesper-dark input[type="url"],
+body.theme-vesper-dark input[type="password"],
+body.theme-vesper-dark input[type="search"],
+body.theme-vesper-dark input[type="number"],
+body.theme-vesper-dark textarea,
+body.theme-vesper-dark select,
+body.theme-vesper-dark .topbar-search-box input,
+body.theme-vesper-dark .median-icon-btn,
+body.theme-vesper-dark .attached-preview-box,
+body.theme-vesper-dark .community-note-box,
+body.theme-vesper-dark .btn-light,
+body.theme-vesper-dark .btn-corp-outline,
+body.theme-vesper-dark .social-link-item,
+body.theme-vesper-dark .social-connect-btn,
+body.theme-vesper-dark .notif-item.unread,
+body.theme-vesper-dark .comment-login-gate {
+  background-color: #202020 !important;
+  border-color: #2a2a2a !important;
+  color: #f5f5f5 !important;
+}
+
+[data-dark-variant="vesper"] .nav-item:hover,
+[data-dark-variant="vesper"] .cat-pill:hover,
+[data-dark-variant="vesper"] .tab-nav-btn:hover,
+[data-dark-variant="vesper"] .theme-preset-btn:hover,
+[data-dark-variant="vesper"] .theme-picker-item:hover,
+[data-dark-variant="vesper"] .btn-light:hover,
+[data-dark-variant="vesper"] .btn-corp-outline:hover,
+[data-dark-variant="vesper"] .notif-item:hover,
+[data-dark-variant="vesper"] tbody tr:hover td,
+body.theme-vesper-dark .nav-item:hover,
+body.theme-vesper-dark .cat-pill:hover,
+body.theme-vesper-dark .tab-nav-btn:hover,
+body.theme-vesper-dark .theme-preset-btn:hover,
+body.theme-vesper-dark .theme-picker-item:hover,
+body.theme-vesper-dark .btn-light:hover,
+body.theme-vesper-dark .btn-corp-outline:hover,
+body.theme-vesper-dark .notif-item:hover,
+body.theme-vesper-dark tbody tr:hover td {
+  background-color: #232323 !important;
+  color: #ffc799 !important;
+}
+
+[data-dark-variant="vesper"] .cat-pill.active,
+[data-dark-variant="vesper"] .tab-nav-btn.active,
+[data-dark-variant="vesper"] .btn-publish-trigger,
+[data-dark-variant="vesper"] .comment-login-gate-btn,
+body.theme-vesper-dark .cat-pill.active,
+body.theme-vesper-dark .tab-nav-btn.active,
+body.theme-vesper-dark .btn-publish-trigger,
+body.theme-vesper-dark .comment-login-gate-btn {
+  background-color: #ffc799 !important;
+  border-color: #ffc799 !important;
+  color: #101010 !important;
+}
+
+[data-dark-variant="vesper"] .theme-mode-option.active,
+[data-dark-variant="vesper"] .theme-preset-btn.active,
+[data-dark-variant="vesper"] .radius-option-btn.active,
+[data-dark-variant="vesper"] .theme-picker-item.active,
+body.theme-vesper-dark .theme-mode-option.active,
+body.theme-vesper-dark .theme-preset-btn.active,
+body.theme-vesper-dark .radius-option-btn.active,
+body.theme-vesper-dark .theme-picker-item.active {
+  background-color: rgba(255, 199, 153, 0.14) !important;
+  border-color: #ffc799 !important;
+  color: #ffc799 !important;
+}
+
+/* ==========================================================================
+   TỐI ĐEN TUYỀN (#070708) — SIÊU ĐEN OLED TƯƠNG PHẢN CAO
+   Áp dụng khi [data-dark-variant="oled"] hoặc body.theme-oled-dark
+   ========================================================================== */
+[data-dark-variant="oled"],
+body.theme-oled-dark,
+[data-dark-variant="oled"] .app-container,
+[data-dark-variant="oled"] .app-main,
+[data-dark-variant="oled"] .main-content-scroll,
+body.theme-oled-dark .app-container,
+body.theme-oled-dark .app-main,
+body.theme-oled-dark .main-content-scroll {
+  background-color: #070708 !important;
+  color: #d4d4d8 !important;
+}
+
+[data-dark-variant="oled"] h1,
+[data-dark-variant="oled"] h2,
+[data-dark-variant="oled"] h3,
+[data-dark-variant="oled"] h4,
+[data-dark-variant="oled"] h5,
+[data-dark-variant="oled"] h6,
+[data-dark-variant="oled"] .forum-main-title,
+[data-dark-variant="oled"] .post-main-title,
+[data-dark-variant="oled"] .author-name-text,
+[data-dark-variant="oled"] .widget-card-title,
+[data-dark-variant="oled"] .preview-title-row,
+[data-dark-variant="oled"] .modal-title,
+[data-dark-variant="oled"] .brand-name,
+[data-dark-variant="oled"] .theme-section-title,
+body.theme-oled-dark h1,
+body.theme-oled-dark h2,
+body.theme-oled-dark h3,
+body.theme-oled-dark h4,
+body.theme-oled-dark h5,
+body.theme-oled-dark h6,
+body.theme-oled-dark .forum-main-title,
+body.theme-oled-dark .post-main-title,
+body.theme-oled-dark .author-name-text,
+body.theme-oled-dark .widget-card-title,
+body.theme-oled-dark .preview-title-row,
+body.theme-oled-dark .modal-title,
+body.theme-oled-dark .brand-name,
+body.theme-oled-dark .theme-section-title {
+  color: #f4f4f5 !important;
+}
+
+[data-dark-variant="oled"] p,
+[data-dark-variant="oled"] .post-excerpt-text,
+[data-dark-variant="oled"] .rules-text,
+body.theme-oled-dark p,
+body.theme-oled-dark .post-excerpt-text,
+body.theme-oled-dark .rules-text {
+  color: #d4d4d8 !important;
+}
+
+[data-dark-variant="oled"] .text-muted,
+[data-dark-variant="oled"] .forum-subtitle,
+[data-dark-variant="oled"] .post-time-text,
+[data-dark-variant="oled"] .preview-desc-row,
+[data-dark-variant="oled"] .preview-url-subtext,
+[data-dark-variant="oled"] .post-metric-item,
+body.theme-oled-dark .text-muted,
+body.theme-oled-dark .forum-subtitle,
+body.theme-oled-dark .post-time-text,
+body.theme-oled-dark .preview-desc-row,
+body.theme-oled-dark .preview-url-subtext,
+body.theme-oled-dark .post-metric-item {
+  color: #8e8e93 !important;
+}
+
+[data-dark-variant="oled"] .card,
+[data-dark-variant="oled"] .widget-card,
+[data-dark-variant="oled"] .post-card,
+[data-dark-variant="oled"] .app-sidebar,
+[data-dark-variant="oled"] .main-topbar,
+[data-dark-variant="oled"] .mobile-bottom-nav,
+[data-dark-variant="oled"] .site-header,
+[data-dark-variant="oled"] .app-site-footer,
+[data-dark-variant="oled"] .modal-dialog,
+[data-dark-variant="oled"] .modal-content,
+[data-dark-variant="oled"] .notif-dropdown-menu,
+[data-dark-variant="oled"] .theme-picker-dropdown,
+[data-dark-variant="oled"] table,
+[data-dark-variant="oled"] tbody tr,
+[data-dark-variant="oled"] .theme-mode-option,
+[data-dark-variant="oled"] .theme-preset-btn,
+[data-dark-variant="oled"] .tab-nav-btn,
+[data-dark-variant="oled"] .cat-pill,
+[data-dark-variant="oled"] .radius-option-btn,
+[data-dark-variant="oled"] .cover-quick-card,
+[data-dark-variant="oled"] .avatar-quick-card,
+body.theme-oled-dark .card,
+body.theme-oled-dark .widget-card,
+body.theme-oled-dark .post-card,
+body.theme-oled-dark .app-sidebar,
+body.theme-oled-dark .main-topbar,
+body.theme-oled-dark .mobile-bottom-nav,
+body.theme-oled-dark .site-header,
+body.theme-oled-dark .app-site-footer,
+body.theme-oled-dark .modal-dialog,
+body.theme-oled-dark .modal-content,
+body.theme-oled-dark .notif-dropdown-menu,
+body.theme-oled-dark .theme-picker-dropdown,
+body.theme-oled-dark table,
+body.theme-oled-dark tbody tr,
+body.theme-oled-dark .theme-mode-option,
+body.theme-oled-dark .theme-preset-btn,
+body.theme-oled-dark .tab-nav-btn,
+body.theme-oled-dark .cat-pill,
+body.theme-oled-dark .radius-option-btn,
+body.theme-oled-dark .cover-quick-card,
+body.theme-oled-dark .avatar-quick-card {
+  background-color: #101012 !important;
+  border-color: #242429 !important;
+  color: #d4d4d8 !important;
+}
+
+[data-dark-variant="oled"] .modal-header,
+[data-dark-variant="oled"] .modal-footer,
+[data-dark-variant="oled"] .notif-header,
+[data-dark-variant="oled"] .notif-filter-tabs,
+[data-dark-variant="oled"] .notif-footer,
+[data-dark-variant="oled"] thead th,
+body.theme-oled-dark .modal-header,
+body.theme-oled-dark .modal-footer,
+body.theme-oled-dark .notif-header,
+body.theme-oled-dark .notif-filter-tabs,
+body.theme-oled-dark .notif-footer,
+body.theme-oled-dark thead th {
+  background-color: #0b0b0d !important;
+  border-color: #242429 !important;
+}
+
+[data-dark-variant="oled"] input[type="text"],
+[data-dark-variant="oled"] input[type="email"],
+[data-dark-variant="oled"] input[type="url"],
+[data-dark-variant="oled"] input[type="password"],
+[data-dark-variant="oled"] input[type="search"],
+[data-dark-variant="oled"] input[type="number"],
+[data-dark-variant="oled"] textarea,
+[data-dark-variant="oled"] select,
+[data-dark-variant="oled"] .topbar-search-box input,
+[data-dark-variant="oled"] .median-icon-btn,
+[data-dark-variant="oled"] .attached-preview-box,
+[data-dark-variant="oled"] .community-note-box,
+[data-dark-variant="oled"] .btn-light,
+[data-dark-variant="oled"] .btn-corp-outline,
+[data-dark-variant="oled"] .social-link-item,
+[data-dark-variant="oled"] .social-connect-btn,
+[data-dark-variant="oled"] .notif-item.unread,
+[data-dark-variant="oled"] .comment-login-gate,
+body.theme-oled-dark input[type="text"],
+body.theme-oled-dark input[type="email"],
+body.theme-oled-dark input[type="url"],
+body.theme-oled-dark input[type="password"],
+body.theme-oled-dark input[type="search"],
+body.theme-oled-dark input[type="number"],
+body.theme-oled-dark textarea,
+body.theme-oled-dark select,
+body.theme-oled-dark .topbar-search-box input,
+body.theme-oled-dark .median-icon-btn,
+body.theme-oled-dark .attached-preview-box,
+body.theme-oled-dark .community-note-box,
+body.theme-oled-dark .btn-light,
+body.theme-oled-dark .btn-corp-outline,
+body.theme-oled-dark .social-link-item,
+body.theme-oled-dark .social-connect-btn,
+body.theme-oled-dark .notif-item.unread,
+body.theme-oled-dark .comment-login-gate {
+  background-color: #18181b !important;
+  border-color: #27272a !important;
+  color: #f4f4f5 !important;
+}
+
+[data-dark-variant="oled"] .nav-item:hover,
+[data-dark-variant="oled"] .cat-pill:hover,
+[data-dark-variant="oled"] .tab-nav-btn:hover,
+[data-dark-variant="oled"] .theme-preset-btn:hover,
+[data-dark-variant="oled"] .theme-picker-item:hover,
+[data-dark-variant="oled"] .btn-light:hover,
+[data-dark-variant="oled"] .btn-corp-outline:hover,
+[data-dark-variant="oled"] .notif-item:hover,
+[data-dark-variant="oled"] tbody tr:hover td,
+body.theme-oled-dark .nav-item:hover,
+body.theme-oled-dark .cat-pill:hover,
+body.theme-oled-dark .tab-nav-btn:hover,
+body.theme-oled-dark .theme-preset-btn:hover,
+body.theme-oled-dark .theme-picker-item:hover,
+body.theme-oled-dark .btn-light:hover,
+body.theme-oled-dark .btn-corp-outline:hover,
+body.theme-oled-dark .notif-item:hover,
+body.theme-oled-dark tbody tr:hover td {
+  background-color: #1c1c20 !important;
+  color: #f4f4f5 !important;
+}
+
+[data-dark-variant="oled"] .theme-mode-option.active,
+[data-dark-variant="oled"] .theme-preset-btn.active,
+[data-dark-variant="oled"] .radius-option-btn.active,
+[data-dark-variant="oled"] .theme-picker-item.active,
+body.theme-oled-dark .theme-mode-option.active,
+body.theme-oled-dark .theme-preset-btn.active,
+body.theme-oled-dark .radius-option-btn.active,
+body.theme-oled-dark .theme-picker-item.active {
+  background-color: rgba(59, 130, 246, 0.16) !important;
+  border-color: #3b82f6 !important;
+  color: #93c5fd !important;
+}
+
+/* Hộp Góc doanh nghiệp chuyển theo màu nền từng biến thể Dark Mode */
+[data-dark-variant="legacy"] .community-note-box,
+body.theme-legacy-dark .community-note-box,
+[data-dark-variant="vesper"] .community-note-box,
+body.theme-vesper-dark .community-note-box,
+[data-dark-variant="oled"] .community-note-box,
+body.theme-oled-dark .community-note-box {
+  background-image: none !important;
 }

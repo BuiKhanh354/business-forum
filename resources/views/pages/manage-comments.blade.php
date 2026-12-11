@@ -81,31 +81,37 @@
       </div>
 
       <!-- BỘ LỌC DANH MỤC THỰC TẾ & BÌNH LUẬN ĐÃ THÍCH -->
-      <div class="app-s-119">
-        <span class="app-s-365">Lọc theo danh mục:</span>
-        <button class="cat-pill active" data-cat="all">Tất cả danh mục</button>
-        @if(isset($globalCategories) && count($globalCategories) > 0)
-          @foreach($globalCategories as $cat)
-            <button class="cat-pill" data-cat="{{ Str::lower($cat->slug) }}" data-name="{{ Str::lower($cat->name) }}">
-              <span style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background-color: {{ $cat->color ?? '#2563eb' }}; margin-right: 4px;"></span>
-              {{ $cat->name }}
-            </button>
-          @endforeach
-        @endif
-        <button class="cat-pill app-s-366" id="btnFilterLiked" data-cat="liked">
-          <i class="fa-solid fa-heart app-s-367"></i>
-          <span>Đã thích (<strong id="pillLikedCount">{{ $likedComments }}</strong>)</span>
-        </button>
-        <a href="{{ request('filter') === 'reported' ? route('admin.comments') : route('admin.comments', ['filter' => 'reported']) }}" class="cat-pill {{ request('filter') === 'reported' ? 'active' : '' }}" style="text-decoration: none; border-color: #fed7aa; color: #c2410c; background: {{ request('filter') === 'reported' ? '#ffedd5' : '#fff7ed' }}; font-weight: 700; display: inline-flex; align-items: center; gap: 0.35rem;">
-          <i class="fa-solid fa-flag app-s-368"></i>
-          <span>Bị báo cáo (<strong>{{ $reportedComments ?? 0 }}</strong>)</span>
-        </a>
+      <div class="comment-filter-bar">
+        <div class="comment-filter-section">
+          <span class="comment-filter-label"><i class="fa-solid fa-tags"></i> Lọc theo danh mục</span>
+          <div class="comment-filter-pills">
+            <button class="cat-pill active" data-cat="all">Tất cả danh mục</button>
+            @if(isset($globalCategories) && count($globalCategories) > 0)
+              @foreach($globalCategories as $cat)
+                <button class="cat-pill" data-cat="{{ Str::lower($cat->slug) }}" data-name="{{ Str::lower($cat->name) }}">
+                  <span style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background-color: {{ $cat->color ?? '#2563eb' }};"></span>
+                  <span>{{ $cat->name }}</span>
+                </button>
+              @endforeach
+            @endif
+          </div>
+        </div>
+        <div class="comment-filter-status-row">
+          <button class="cat-pill app-s-366" id="btnFilterLiked" data-cat="liked">
+            <i class="fa-solid fa-heart app-s-367"></i>
+            <span>Đã thích (<strong id="pillLikedCount">{{ $likedComments }}</strong>)</span>
+          </button>
+          <a href="{{ request('filter') === 'reported' ? route('admin.comments') : route('admin.comments', ['filter' => 'reported']) }}" class="cat-pill comment-filter-reported {{ request('filter') === 'reported' ? 'active' : '' }}">
+            <i class="fa-solid fa-flag app-s-368"></i>
+            <span>Bị báo cáo (<strong>{{ $reportedComments ?? 0 }}</strong>)</span>
+          </a>
+        </div>
       </div>
     </div>
 
     <!-- BẢNG BÌNH LUẬN THỰC TẾ TỪ DATABASE -->
     <div class="app-s-126">
-      <table class="app-s-369">
+      <table class="app-s-369" id="commentsManageTable">
         <thead>
           <tr class="app-s-370">
             <th class="app-s-371">THÀNH VIÊN</th>
@@ -123,11 +129,11 @@
             $cCatSlug = $cPost?->categoryItem?->slug ?? Str::slug($cCatName);
           @endphp
           <tr class="comment-row app-s-376" data-category="{{ Str::lower($cCatSlug) }} {{ Str::lower($cCatName) }}" data-is-liked="{{ ($comment->likes_count ?? 0) > 0 ? 'true' : 'false' }}">
-            <td class="app-s-377">
+            <td class="app-s-377" data-label="Thành viên">
               <div class="app-s-325">{{ $comment->author_name }}</div>
               <div class="app-s-378">{{ $comment->author_email ?: 'Thành viên diễn đàn' }}</div>
             </td>
-            <td class="app-s-379">
+            <td class="app-s-379 comment-col-content" data-label="Nội dung">
               <div class="comment-text-content app-s-380">
                 {{ $comment->content }}
               </div>
@@ -138,7 +144,7 @@
                 </div>
               @endif
             </td>
-            <td class="app-s-377">
+            <td class="app-s-377" data-label="Bài viết">
               @if($cPost)
                 <a href="{{ route('post.detail', $cPost->id) }}" target="_blank" style="color: var(--text-title); font-weight: 700; font-size: 0.84rem; text-decoration: none; display: block; line-height: 1.35;">
                   {{ Str::limit($cPost->title, 40) }}
@@ -150,43 +156,45 @@
                 <span class="app-s-383">Bài viết đã xóa</span>
               @endif
             </td>
-            <td class="app-s-384">
+            <td class="app-s-384" data-label="Thời gian">
               {{ $comment->created_at->format('d/m/Y') }}<br>
               <span class="app-s-385">{{ $comment->created_at->format('H:i') }}</span>
             </td>
-            <td class="app-s-386">
-              <!-- XEM -->
-              <button type="button" class="btn-action-view cat-pill" onclick="openViewCommentModal('{{ addslashes($comment->author_name) }}', '{{ addslashes($cPost?->title ?? 'Bài viết') }}', '{{ addslashes($comment->content) }}', '{{ $comment->created_at->format('d/m/Y H:i') }}', '{{ $cPost ? route('post.detail', $cPost->id) : '#' }}')" style="padding: 0.35rem 0.65rem; font-size: 0.78rem; font-weight: 700; cursor: pointer;" title="Xem chi tiết">
-                <i class="fa-regular fa-eye"></i> Xem
-              </button>
-              <!-- TRẢ LỜI -->
-              <button type="button" class="cat-pill"
-                onclick="openReplyCommentModal(this)"
-                data-reply-url="{{ route('admin.comments.reply', $comment->id) }}"
-                data-author="{{ $comment->author_name }}"
-                data-content="{{ Str::limit($comment->content, 160) }}"
-                style="padding: 0.35rem 0.65rem; font-size: 0.78rem; font-weight: 700; cursor: pointer; color: var(--executive-blue); border-color: #bfdbfe; background: #eff6ff;"
-                title="Trả lời bình luận này">
-                <i class="fa-solid fa-reply"></i> Trả lời
-              </button>
-              <!-- THÍCH / BỎ THÍCH -->
-              <button type="button" class="btn-action-like cat-pill {{ ($comment->likes_count ?? 0) > 0 ? 'liked' : '' }}" onclick="toggleCommentLike({{ $comment->id }}, this)" style="padding: 0.35rem 0.65rem; font-size: 0.78rem; font-weight: 700; cursor: pointer; {{ ($comment->likes_count ?? 0) > 0 ? 'color: #e11d48; border-color: #fecdd3; background: #fff1f2;' : 'color: var(--text-muted); background: #ffffff;' }}" title="{{ ($comment->likes_count ?? 0) > 0 ? 'Bỏ thích bình luận' : 'Thích bình luận' }}">
-                <i class="{{ ($comment->likes_count ?? 0) > 0 ? 'fa-solid' : 'fa-regular' }} fa-heart" style="color: #e11d48; margin-right: 2px;"></i>
-                <span class="like-btn-label">{{ ($comment->likes_count ?? 0) > 0 ? 'Đã thích' : 'Thích' }}</span>
-              </button>
-              <!-- XOÁ: MỞ POPUP MODAL XÁC NHẬN -->
-              <button type="button" class="btn-action-delete cat-pill"
-                onclick="openDeleteCommentModal(this)"
-                data-id="{{ $comment->id }}"
-                data-author="{{ $comment->author_name }}"
-                data-post="{{ $cPost?->title ?? 'Bài viết' }}"
-                data-content="{{ Str::limit($comment->content, 120) }}"
-                data-time="{{ $comment->created_at->format('d/m/Y H:i') }}"
-                data-delete-url="{{ route('admin.comments.destroy', $comment->id) }}"
-                style="padding: 0.35rem 0.65rem; font-size: 0.78rem; font-weight: 700; color: #dc2626; border-color: #fecaca; background: none; cursor: pointer;"
-                title="Xóa bình luận">
-                <i class="fa-solid fa-trash-can"></i> Xóa
-              </button>
+            <td class="app-s-386" data-label="Thao tác">
+              <div class="comment-actions-inline">
+                <!-- XEM -->
+                <button type="button" class="btn-action-view cat-pill" onclick="openViewCommentModal('{{ addslashes($comment->author_name) }}', '{{ addslashes($cPost?->title ?? 'Bài viết') }}', '{{ addslashes($comment->content) }}', '{{ $comment->created_at->format('d/m/Y H:i') }}', '{{ $cPost ? route('post.detail', $cPost->id) : '#' }}')" style="padding: 0.35rem 0.65rem; font-size: 0.78rem; font-weight: 700; cursor: pointer;" title="Xem chi tiết">
+                  <i class="fa-regular fa-eye"></i> Xem
+                </button>
+                <!-- TRẢ LỜI -->
+                <button type="button" class="cat-pill"
+                  onclick="openReplyCommentModal(this)"
+                  data-reply-url="{{ route('admin.comments.reply', $comment->id) }}"
+                  data-author="{{ $comment->author_name }}"
+                  data-content="{{ Str::limit($comment->content, 160) }}"
+                  style="padding: 0.35rem 0.65rem; font-size: 0.78rem; font-weight: 700; cursor: pointer; color: var(--executive-blue); border-color: #bfdbfe; background: #eff6ff;"
+                  title="Trả lời bình luận này">
+                  <i class="fa-solid fa-reply"></i> Trả lời
+                </button>
+                <!-- THÍCH / BỎ THÍCH -->
+                <button type="button" class="btn-action-like cat-pill {{ ($comment->likes_count ?? 0) > 0 ? 'liked' : '' }}" onclick="toggleCommentLike({{ $comment->id }}, this)" style="padding: 0.35rem 0.65rem; font-size: 0.78rem; font-weight: 700; cursor: pointer; {{ ($comment->likes_count ?? 0) > 0 ? 'color: #e11d48; border-color: #fecdd3; background: #fff1f2;' : 'color: var(--text-muted); background: #ffffff;' }}" title="{{ ($comment->likes_count ?? 0) > 0 ? 'Bỏ thích bình luận' : 'Thích bình luận' }}">
+                  <i class="{{ ($comment->likes_count ?? 0) > 0 ? 'fa-solid' : 'fa-regular' }} fa-heart" style="color: #e11d48; margin-right: 2px;"></i>
+                  <span class="like-btn-label">{{ ($comment->likes_count ?? 0) > 0 ? 'Đã thích' : 'Thích' }}</span>
+                </button>
+                <!-- XOÁ: MỞ POPUP MODAL XÁC NHẬN -->
+                <button type="button" class="btn-action-delete cat-pill"
+                  onclick="openDeleteCommentModal(this)"
+                  data-id="{{ $comment->id }}"
+                  data-author="{{ $comment->author_name }}"
+                  data-post="{{ $cPost?->title ?? 'Bài viết' }}"
+                  data-content="{{ Str::limit($comment->content, 120) }}"
+                  data-time="{{ $comment->created_at->format('d/m/Y H:i') }}"
+                  data-delete-url="{{ route('admin.comments.destroy', $comment->id) }}"
+                  style="padding: 0.35rem 0.65rem; font-size: 0.78rem; font-weight: 700; color: #dc2626; border-color: #fecaca; background: none; cursor: pointer;"
+                  title="Xóa bình luận">
+                  <i class="fa-solid fa-trash-can"></i> Xóa
+                </button>
+              </div>
             </td>
           </tr>
           @empty

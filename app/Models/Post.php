@@ -179,8 +179,11 @@ class Post extends Model
         }
 
         if (!empty($this->external_link)) {
-            $og = self::fetchOgImage($this->external_link);
-            if ($og) {
+            $cacheKey = 'post_og_img_' . $this->id . '_' . md5($this->external_link);
+            $og = \Illuminate\Support\Facades\Cache::remember($cacheKey, 86400, function () {
+                return self::fetchOgImage($this->external_link) ?: '';
+            });
+            if ($og !== '') {
                 try {
                     $this->external_link_image = $og;
                     $this->saveQuietly();

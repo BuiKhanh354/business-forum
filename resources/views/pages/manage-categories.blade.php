@@ -113,30 +113,32 @@
                                     </span>
                                 </td>
                                 <td class="app-s-328">
-                                    <!-- NÚT SỬA: MỞ MODAL SỬA DANH MỤC -->
-                                    <button type="button" class="cat-pill btn-edit-category-trigger"
-                                        onclick="openEditCategoryModal(this)"
-                                        data-id="{{ $cat->id }}"
-                                        data-name="{{ $cat->name }}"
-                                        data-color="{{ $cat->color }}"
-                                        data-description="{{ $cat->description }}"
-                                        data-update-url="{{ route('admin.categories.update', $cat->id) }}"
-                                        style="font-size: 0.76rem; padding: 0.35rem 0.65rem; color: var(--executive-blue); border-color: #bfdbfe; background: #eff6ff; cursor: pointer; margin-right: 0.35rem;"
-                                        title="Chỉnh sửa danh mục">
-                                        <i class="fa-solid fa-pen"></i> Sửa
-                                    </button>
+                                    <div class="cat-actions-inline">
+                                        <!-- NÚT SỬA: MỞ MODAL SỬA DANH MỤC -->
+                                        <button type="button" class="cat-pill btn-edit-category-trigger"
+                                            onclick="openEditCategoryModal(this)"
+                                            data-id="{{ $cat->id }}"
+                                            data-name="{{ $cat->name }}"
+                                            data-color="{{ $cat->color }}"
+                                            data-description="{{ $cat->description }}"
+                                            data-update-url="{{ route('admin.categories.update', $cat->id) }}"
+                                            style="font-size: 0.76rem; padding: 0.35rem 0.65rem; color: var(--executive-blue); border-color: #bfdbfe; background: #eff6ff; cursor: pointer;"
+                                            title="Chỉnh sửa danh mục">
+                                            <i class="fa-solid fa-pen"></i> Sửa
+                                        </button>
 
-                                    <!-- NÚT XÓA DANH MỤC: MỞ MODAL XÁC NHẬN -->
-                                    <button type="button" class="cat-pill btn-delete-category-trigger"
-                                        onclick="openDeleteCategoryModal(this)"
-                                        data-id="{{ $cat->id }}"
-                                        data-name="{{ $cat->name }}"
-                                        data-posts-count="{{ $cat->posts_count ?? 0 }}"
-                                        data-delete-url="{{ route('admin.categories.destroy', $cat->id) }}"
-                                        style="font-size: 0.76rem; padding: 0.35rem 0.65rem; color: #ef4444; border-color: #fecaca; background: #fff5f5; cursor: pointer;"
-                                        title="Xóa danh mục">
-                                        <i class="fa-solid fa-trash-can"></i> Xóa
-                                    </button>
+                                        <!-- NÚT XÓA DANH MỤC: MỞ MODAL XÁC NHẬN -->
+                                        <button type="button" class="cat-pill btn-delete-category-trigger"
+                                            onclick="openDeleteCategoryModal(this)"
+                                            data-id="{{ $cat->id }}"
+                                            data-name="{{ $cat->name }}"
+                                            data-posts-count="{{ $cat->posts_count ?? 0 }}"
+                                            data-delete-url="{{ route('admin.categories.destroy', $cat->id) }}"
+                                            style="font-size: 0.76rem; padding: 0.35rem 0.65rem; color: #ef4444; border-color: #fecaca; background: #fff5f5; cursor: pointer;"
+                                            title="Xóa danh mục">
+                                            <i class="fa-solid fa-trash-can"></i> Xóa
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
                         @empty

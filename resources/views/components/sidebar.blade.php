@@ -54,17 +54,6 @@
                         <span>Quản lý bình luận</span>
                     </a>
                 </li>
-                <li class="sidebar-nav-item {{ request()->routeIs('admin.password.*') ? 'active' : '' }}">
-                    <a class="app-s-41" href="{{ route('admin.password.requests') }}">
-                        <div class="app-s-2">
-                            <span class="nav-dot app-s-42"></span>
-                            <span>Yêu cầu cấp lại MK</span>
-                        </div>
-                        @if(($pendingPasswordRequestsCount ?? 0) > 0)
-                            <span class="app-s-43">{{ $pendingPasswordRequestsCount }}</span>
-                        @endif
-                    </a>
-                </li>
                 @if(auth()->user()?->isAdmin())
                 <li class="sidebar-nav-item {{ request()->routeIs('admin.proposals.*') ? 'active' : '' }}">
                     <a class="app-s-41" href="{{ route('admin.proposals.index') }}">
@@ -125,6 +114,12 @@
                     <a href="{{ route('admin.contact.settings') }}">
                         <span class="nav-dot"></span>
                         <span>Cài đặt liên hệ</span>
+                    </a>
+                </li>
+                <li class="sidebar-nav-item {{ request()->routeIs('admin.google.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.google.settings') }}">
+                        <span class="nav-dot"></span>
+                        <span>Email &amp; Google Login</span>
                     </a>
                 </li>
                 @endif

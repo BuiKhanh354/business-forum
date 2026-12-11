@@ -137,65 +137,7 @@
                 </form>
             </div>
 
-            {{-- Thiết lập Mã PIN Smart OTP 6 số tự đặt (khôi phục mật khẩu không cần Email/SMS) --}}
-            <div class="app-s-575">
-                <div class="app-s-576">
-                    <h3 class="app-s-577">
-                        <i class="fa-solid fa-shield-halved app-s-94"></i>
-                        <span>Mã PIN Smart OTP 6 số (Khôi phục mật khẩu)</span>
-                    </h3>
-                    @if(!empty($user->security_pin))
-                        <span class="app-s-578">
-                            <i class="fa-solid fa-circle-check"></i> Đã thiết lập
-                        </span>
-                    @else
-                        <span class="app-s-579">
-                            <i class="fa-solid fa-triangle-exclamation"></i> Chưa thiết lập
-                        </span>
-                    @endif
-                </div>
 
-                <p class="app-s-580">
-                    Tự đặt 6 chữ số bí mật (giống Smart OTP ngân hàng). Khi quên mật khẩu, bạn có thể nhập Email + Mã PIN này để đặt lại mật khẩu ngay lập tức mà không cần chờ email.
-                </p>
-
-                @if(session('pin_success'))
-                    <div class="app-s-571">
-                        <i class="fa-solid fa-circle-check"></i> {{ session('pin_success') }}
-                    </div>
-                @endif
-                @if(session('pin_error'))
-                    <div class="app-s-572">
-                        <i class="fa-solid fa-circle-exclamation"></i> {{ session('pin_error') }}
-                    </div>
-                @endif
-
-                <form action="{{ route('user.pin.update') }}" method="POST">
-                    @csrf
-                    <div class="app-s-573">
-                        @if(empty($user->google_id))
-                        <div>
-                            <label class="app-s-548">Mật khẩu hiện tại <span class="app-s-549">*</span></label>
-                            <input class="app-s-221" type="password" name="current_password" required>
-                        </div>
-                        @endif
-                        <div>
-                            <label class="app-s-548">Mã PIN 6 số mới <span class="app-s-549">*</span></label>
-                            <input class="app-s-221" type="password" name="security_pin" required maxlength="6" pattern="\d{6}" inputmode="numeric" placeholder="VD: 123456">
-                        </div>
-                        <div>
-                            <label class="app-s-548">Nhập lại Mã PIN 6 số <span class="app-s-549">*</span></label>
-                            <input class="app-s-221" type="password" name="security_pin_confirmation" required maxlength="6" pattern="\d{6}" inputmode="numeric" placeholder="Nhập lại 6 số...">
-                        </div>
-                    </div>
-
-                    <div class="app-s-495">
-                        <button class="app-s-581" type="submit">
-                            <i class="fa-solid fa-key"></i> {{ !empty($user->security_pin) ? 'Đổi Mã PIN 6 số' : 'Thiết lập Mã PIN 6 số' }}
-                        </button>
-                    </div>
-                </form>
-            </div>
         </div>
     </div>
 </main>

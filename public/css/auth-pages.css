@@ -456,3 +456,208 @@
         .input:focus { background: #fff; border-color: #2563eb; }
         .btn { width: 100%; height: 46px; border: none; border-radius: 8px; background: #0f172a; color: #fff; font-size: 0.92rem; font-weight: 700; cursor: pointer; margin-top: 0.2rem; }
 
+
+/* --- Google OAuth Button & Divider --- */
+.google-oauth-divider { display: flex; align-items: center; gap: 0.75rem; margin: 1.15rem 0; color: #94a3b8; font-size: 0.8rem; font-weight: 600; }
+.google-oauth-divider span:first-child, .google-oauth-divider span:last-child { flex: 1; height: 1px; background: #e2e8f0; }
+.btn-google-oauth { display: flex; align-items: center; justify-content: center; gap: 0.65rem; width: 100%; padding: 0.75rem 1rem; border-radius: 10px; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-size: 0.9rem; font-weight: 700; text-decoration: none; box-sizing: border-box; transition: background 0.15s ease; }
+.btn-google-oauth:hover { background: #f8fafc; }
+
+.tabs-3 {
+    grid-template-columns: repeat(3, 1fr);
+}
+.auth-center-head {
+    text-align: center;
+}
+.auth-req {
+    color: #ef4444;
+}
+.auth-sub-link {
+    margin-top: 1.15rem;
+    text-align: center;
+    font-size: 0.83rem;
+    color: #64748b;
+}
+.auth-sub-link a {
+    color: #2563eb;
+    font-weight: 700;
+    text-decoration: none;
+}
+.auth-sub-link a:hover {
+    text-decoration: underline;
+}
+
+/* ==========================================================================
+   ĐỒNG BỘ 4 GIAO DIỆN NỀN TỐI CHO ĐĂNG KÝ / ĐĂNG NHẬP / QUÊN MẬT KHẨU
+   ========================================================================== */
+[data-theme="dark"] {
+    --auth-bg: #080c16;
+    --auth-card: #111a2e;
+    --auth-subtle: #19243d;
+    --auth-border: #202d48;
+    --auth-title: #f8fafc;
+    --auth-text: #cbd5e1;
+    --auth-muted: #94a3b8;
+    --auth-accent: #3b82f6;
+    --auth-btn-text: #ffffff;
+}
+[data-dark-variant="legacy"] {
+    --auth-bg: #131314;
+    --auth-card: #1e1f20;
+    --auth-subtle: #282a2c;
+    --auth-border: #2e3033;
+    --auth-title: #e3e3e3;
+    --auth-text: #d0d2d6;
+    --auth-muted: #9aa0a6;
+    --auth-accent: #8ab4f8;
+    --auth-btn-text: #131314;
+}
+[data-dark-variant="vesper"] {
+    --auth-bg: #101010;
+    --auth-card: #161616;
+    --auth-subtle: #202020;
+    --auth-border: #262626;
+    --auth-title: #f5f5f5;
+    --auth-text: #d4d4d4;
+    --auth-muted: #a0a0a0;
+    --auth-accent: #ffc799;
+    --auth-btn-text: #101010;
+}
+[data-dark-variant="oled"] {
+    --auth-bg: #070708;
+    --auth-card: #101012;
+    --auth-subtle: #18181b;
+    --auth-border: #242429;
+    --auth-title: #f4f4f5;
+    --auth-text: #d4d4d8;
+    --auth-muted: #8e8e93;
+    --auth-accent: #3b82f6;
+    --auth-btn-text: #ffffff;
+}
+
+[data-theme="dark"] body {
+    background: var(--auth-bg) !important;
+    background-image: none !important;
+    color: var(--auth-text) !important;
+}
+[data-theme="dark"] .login-navbar,
+[data-theme="dark"] .navbar {
+    background: var(--auth-card) !important;
+    border-bottom-color: var(--auth-border) !important;
+}
+[data-theme="dark"] .login-card,
+[data-theme="dark"] .card {
+    background: var(--auth-card) !important;
+    border-color: var(--auth-border) !important;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45) !important;
+}
+[data-theme="dark"] .login-title,
+[data-theme="dark"] .title,
+[data-theme="dark"] .main-name,
+[data-theme="dark"] .brand,
+[data-theme="dark"] .form-label,
+[data-theme="dark"] .label {
+    color: var(--auth-title) !important;
+}
+[data-theme="dark"] .login-subtitle,
+[data-theme="dark"] .sub,
+[data-theme="dark"] .sub-name,
+[data-theme="dark"] .login-back-link,
+[data-theme="dark"] .back-link,
+[data-theme="dark"] .remember-label,
+[data-theme="dark"] .auth-sub-link {
+    color: var(--auth-muted) !important;
+}
+[data-theme="dark"] .form-input,
+[data-theme="dark"] .input {
+    background: var(--auth-subtle) !important;
+    border-color: var(--auth-border) !important;
+    color: var(--auth-title) !important;
+}
+[data-theme="dark"] .form-input::placeholder,
+[data-theme="dark"] .input::placeholder {
+    color: var(--auth-muted) !important;
+}
+[data-theme="dark"] .btn-google-oauth {
+    background: var(--auth-subtle) !important;
+    border-color: var(--auth-border) !important;
+    color: var(--auth-title) !important;
+}
+[data-theme="dark"] .btn-google-oauth:hover {
+    background: var(--auth-border) !important;
+}
+[data-theme="dark"] .google-oauth-divider span:first-child,
+[data-theme="dark"] .google-oauth-divider span:last-child {
+    background: var(--auth-border) !important;
+}
+[data-theme="dark"] .btn-login-submit,
+[data-theme="dark"] .btn {
+    background: var(--auth-accent) !important;
+    color: var(--auth-btn-text) !important;
+}
+[data-theme="dark"] .login-badge-wrap,
+[data-theme="dark"] .badge {
+    background: var(--auth-subtle) !important;
+    color: var(--auth-accent) !important;
+    border: 1px solid var(--auth-border);
+}
+[data-theme="dark"] a.forgot-link,
+[data-theme="dark"] .auth-sub-link a,
+[data-theme="dark"] .login-card a:not(.btn-google-oauth) {
+    color: var(--auth-accent) !important;
+}
+
+/* ==========================================================================
+   ĐỒNG BỘ MÀU NÚT CHỦ ĐẠO & FONT CHỮ VỚI GIAO DIỆN PUBLIC
+   ========================================================================== */
+body {
+    font-family: var(--font-family, 'Inter', sans-serif);
+}
+.btn-login-submit,
+.btn,
+.logo-badge {
+    background: var(--primary-blue, #2563eb) !important;
+    color: #ffffff !important;
+}
+.btn-login-submit:hover,
+.btn:hover {
+    filter: brightness(0.92);
+}
+.login-badge-wrap,
+.badge,
+a.forgot-link,
+.auth-sub-link a {
+    color: var(--primary-blue, #2563eb);
+}
+[data-theme="dark"],
+[data-dark-variant="oled"] {
+    --auth-accent: var(--primary-blue, #3b82f6);
+    --auth-btn-text: #ffffff;
+}
+[data-dark-variant="legacy"] {
+    --auth-accent: var(--primary-blue, #8ab4f8);
+    --auth-btn-text: #ffffff;
+}
+[data-dark-variant="vesper"] {
+    --auth-accent: #ffc799;
+    --auth-btn-text: #101010;
+}
+[data-theme="dark"] .btn-login-submit,
+[data-theme="dark"] .btn,
+[data-theme="dark"] .logo-badge {
+    background: var(--auth-accent) !important;
+    color: var(--auth-btn-text) !important;
+}
+
+[data-theme="dark"] .login-back-link,
+[data-theme="dark"] .back-link {
+    background: var(--auth-subtle) !important;
+    border-color: var(--auth-border) !important;
+    color: var(--auth-title) !important;
+}
+[data-theme="dark"] .login-back-link:hover,
+[data-theme="dark"] .back-link:hover {
+    background: var(--auth-border) !important;
+    border-color: var(--auth-accent) !important;
+    color: var(--auth-accent) !important;
+}

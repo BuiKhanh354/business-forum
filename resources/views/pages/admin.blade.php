@@ -17,13 +17,13 @@
     </div>
 
     <!-- 3 THẺ THỐNG KÊ DOANH NGHIỆP -->
-    <div class="app-s-110">
+    <div class="app-s-110 admin-stats-row">
         <!-- Thẻ 1: Tổng bài viết -->
         <div class="widget-card app-s-111">
             <div class="app-s-112">Tổng bài viết</div>
-            <div class="app-s-113">{{ $totalPosts }}</div>
+            <div class="app-s-113" id="adminStatTotalPosts">{{ $totalPosts }}</div>
             <div class="app-s-114">
-                <i class="fa-solid fa-circle-check"></i> {{ $totalPublished }} bài đã xuất bản
+                <i class="fa-solid fa-circle-check"></i> <span id="adminStatPublishedInline">{{ $totalPublished }}</span> bài đã xuất bản
             </div>
         </div>
 
@@ -37,7 +37,7 @@
         <!-- Thẻ 3: Bản nháp -->
         <div class="widget-card app-s-111">
             <div class="app-s-112">Bản nháp</div>
-            <div class="app-s-113">{{ $totalDrafts }}</div>
+            <div class="app-s-113" id="adminStatTotalDrafts">{{ $totalDrafts }}</div>
             <div class="app-s-116">
                 <i class="fa-solid fa-pen-ruler"></i> Chưa công khai
             </div>
@@ -45,24 +45,24 @@
     </div>
 
     <!-- KHU VỰC: DANH SÁCH BÀI VIẾT (TABLE VIEW) -->
-    <div class="widget-card app-s-117">
+    <div class="widget-card app-s-117" id="adminPostsContainer">
         
         <!-- BỘ LỌC & TÌM KIẾM BÀI VIẾT -->
         <div class="app-s-118">
-            <div class="app-s-119">
-                <a href="{{ route('admin.posts') }}" class="cat-pill {{ empty(request('status')) && empty(request('category_id')) ? 'active' : '' }} app-s-120">
-                    Tất cả ({{ $totalPosts }})
+            <div class="app-s-119" id="adminPostFilterTabs">
+                <a href="{{ route('admin.posts') }}" class="cat-pill {{ empty(request('status')) && empty(request('category_id')) ? 'active' : '' }} app-s-120" data-filter-status="all">
+                    Tất cả (<span class="js-count-all">{{ $totalPosts }}</span>)
                 </a>
-                <a href="{{ route('admin.posts', ['status' => 'published']) }}" class="cat-pill {{ request('status') === 'published' ? 'active' : '' }}" style="text-decoration: none; font-size: 0.8rem; padding: 0.4rem 0.85rem; color: #15803d; border-color: #bbf7d0;">
-                    <i class="fa-solid fa-circle app-s-121"></i> Đã đăng ({{ $totalPublished }})
+                <a href="{{ route('admin.posts', ['status' => 'published']) }}" class="cat-pill {{ request('status') === 'published' ? 'active' : '' }}" data-filter-status="published" style="text-decoration: none; font-size: 0.8rem; padding: 0.4rem 0.85rem; color: #15803d; border-color: #bbf7d0;">
+                    <i class="fa-solid fa-circle app-s-121"></i> Đã đăng (<span class="js-count-published">{{ $totalPublished }}</span>)
                 </a>
-                <a href="{{ route('admin.posts', ['status' => 'draft']) }}" class="cat-pill {{ request('status') === 'draft' ? 'active' : '' }}" style="text-decoration: none; font-size: 0.8rem; padding: 0.4rem 0.85rem; color: #c2410c; border-color: #fed7aa;">
-                    <i class="fa-solid fa-circle app-s-121"></i> Bản nháp ({{ $totalDrafts }})
+                <a href="{{ route('admin.posts', ['status' => 'draft']) }}" class="cat-pill {{ request('status') === 'draft' ? 'active' : '' }}" data-filter-status="draft" style="text-decoration: none; font-size: 0.8rem; padding: 0.4rem 0.85rem; color: #c2410c; border-color: #fed7aa;">
+                    <i class="fa-solid fa-circle app-s-121"></i> Bản nháp (<span class="js-count-draft">{{ $totalDrafts }}</span>)
                 </a>
             </div>
 
             <!-- Ô TÌM KIẾM BÀI VIẾT -->
-            <form class="app-s-51" action="{{ route('admin.posts') }}" method="GET">
+            <form class="app-s-51" id="adminPostSearchForm" action="{{ route('admin.posts') }}" method="GET">
                 @if(request('status'))
                     <input type="hidden" name="status" value="{{ request('status') }}">
                 @endif
@@ -93,12 +93,12 @@
                     @forelse($posts as $post)
                     <tr class="admin-post-row app-s-133">
                         <!-- Cột tiêu đề -->
-                        <td class="app-s-134">
+                        <td class="app-s-134 admin-post-col-title" data-label="Bài viết">
                             <div class="app-s-27">
                                 <div class="app-s-135">
                                     <img src="{{ asset($post->cover_image ?: 'assets/images/post-tech-ai.jpg') }}" alt="{{ \App\Models\Post::plainText($post->title) }}" style="width: 100%; height: 100%; object-fit: cover;">
                                 </div>
-                                <div>
+                                <div class="admin-post-title-wrap">
                                     <div class="app-s-136">
                                         {{ \App\Models\Post::plainText($post->title) }}
                                     </div>
@@ -141,7 +141,7 @@
                         </td>
 
                         <!-- Cột chuyên mục -->
-                        <td class="app-s-134">
+                        <td class="app-s-134" data-label="Chuyên mục">
                             @php
                                 $catName = $post->categoryItem?->name ?? $post->category ?? 'Chưa phân loại';
                                 $catColor = $post->categoryItem?->color ?? '#2563eb';
@@ -153,8 +153,8 @@
                         </td>
 
                         <!-- Cột trạng thái (Bấm đổi nhanh trạng thái Đã đăng / Bản nháp) -->
-                        <td class="app-s-144">
-                            <form action="{{ route('admin.posts.toggle', $post->id) }}" method="POST" style="margin: 0;">
+                        <td class="app-s-144" data-label="Trạng thái">
+                            <form action="{{ route('admin.posts.toggle', $post->id) }}" method="POST" class="js-toggle-post-status-form" style="margin: 0;">
                                 @csrf
                                 @method('PATCH')
                                 <button class="app-s-145" type="submit" title="Nhấn để chuyển trạng thái">
@@ -172,20 +172,20 @@
                         </td>
 
                         <!-- Cột bình luận -->
-                        <td class="app-s-148">
+                        <td class="app-s-148" data-label="Bình luận">
                             {{ $post->comments_count }}
                         </td>
 
                         <!-- Cột lượt đọc -->
-                        <td class="app-s-149">
+                        <td class="app-s-149" data-label="Lượt đọc">
                             {{ number_format($post->views_count) }}
                         </td>
 
                         <!-- Cột thao tác (Xem, Sửa, Xóa) -->
-                        <td class="app-s-150">
+                        <td class="app-s-150" data-label="Thao tác">
                             <div class="app-s-151">
                                 <!-- Nút Ghim / Bỏ ghim -->
-                                <form action="{{ route('admin.posts.pin', $post->id) }}" method="POST" style="display: inline; margin: 0;">
+                                <form action="{{ route('admin.posts.pin', $post->id) }}" method="POST" class="js-toggle-post-pin-form" style="display: inline; margin: 0;">
                                     @csrf
                                     @method('PATCH')
                                     <button type="submit" style="background: none; border: none; color: {{ $post->is_pinned ? '#c2410c' : 'var(--text-muted)' }}; font-weight: 600; font-size: 0.82rem; cursor: pointer; padding: 0.25rem 0.45rem;" title="{{ $post->is_pinned ? 'Bỏ ghim khỏi đầu Trang chủ' : 'Ghim lên đầu Trang chủ' }}">

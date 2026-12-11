@@ -1,8 +1,12 @@
 @php
     $currentThemeMode = session('theme_mode', $siteSettings['theme_mode'] ?? 'light');
+    $isDarkMode = in_array($currentThemeMode, ['dark', 'legacy_dark', 'vesper', 'oled_dark'], true);
+    $darkVariant = $currentThemeMode === 'legacy_dark'
+        ? 'legacy'
+        : ($currentThemeMode === 'vesper' ? 'vesper' : ($currentThemeMode === 'oled_dark' ? 'oled' : ''));
 @endphp
 <!DOCTYPE html>
-<html lang="vi" @if($currentThemeMode === 'dark') data-theme="dark" @elseif(!empty($siteSettings['theme_preset']) && $siteSettings['theme_preset'] !== 'default' && $siteSettings['theme_preset'] !== 'custom') data-theme="{{ $siteSettings['theme_preset'] }}" @endif>
+<html lang="vi" @if($isDarkMode) data-theme="dark" @if($darkVariant !== '') data-dark-variant="{{ $darkVariant }}" @endif @elseif(!empty($siteSettings['theme_preset']) && $siteSettings['theme_preset'] !== 'default' && $siteSettings['theme_preset'] !== 'custom') data-theme="{{ $siteSettings['theme_preset'] }}" @endif>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -301,7 +305,7 @@
         }
     </style>
 </head>
-<body class="{{ (($siteSettings['theme_mode'] ?? '') === 'dark') ? 'theme-dark' : '' }}">
+<body class="{{ $isDarkMode ? 'theme-dark' : '' }} {{ $darkVariant === 'legacy' ? 'theme-legacy-dark' : ($darkVariant === 'vesper' ? 'theme-vesper-dark' : ($darkVariant === 'oled' ? 'theme-oled-dark' : '')) }}">
 
     <!-- NÚT GÓC PHẢI: ĐỔI SÁNG / TỐI & VỀ TRANG CHỦ -->
     <div class="corner-actions">
